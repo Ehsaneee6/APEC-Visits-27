@@ -1,0 +1,60 @@
+// Shared content for the APEC Visits registration home page.
+// All copy is mock content so the team can swap in real details later.
+
+// Replace this with the real registration form URL when it goes live.
+export const REGISTRATION_URL = "#register";
+
+export const DISCIPLINES = [
+  {
+    id: "electrical",
+    code: "EE",
+    name: "Electrical",
+    color: "#60a5fa",
+    subs: ["Power", "Communication", "Computer"],
+  },
+  {
+    id: "mechanical",
+    code: "ME",
+    name: "Mechanical",
+    color: "#fb923c",
+    subs: ["Mechatronics", "Automotive", "Production", "Power"],
+  },
+  {
+    id: "civil",
+    code: "CE",
+    name: "Civil",
+    color: "#a3e635",
+    subs: ["Structural", "Public Works", "Irrigation & Hydraulics"],
+  },
+  {
+    id: "architecture",
+    code: "AR",
+    name: "Architecture",
+    color: "#f472b6",
+    subs: ["Architectural Design", "Urban Planning"],
+  },
+];
+
+export const FAQS = [
+  {
+    q: "Who can register for APEC Visits?",
+    a: "Any Ain Shams Engineering student, from freshman to senior, across Electrical, Mechanical, Civil and Architecture. You register to the destination that fits your track.",
+  },
+  {
+    q: "How is my destination chosen?",
+    a: "You pick a preference when you register. The APEC committee matches it with your major, year and the seats each company has for that round.",
+  },
+  {
+    q: "What should I bring on the day?",
+    a: "Your Ain Shams University ID, comfortable site clothing and the assembly details from your clearance message. Arrive 15 minutes before departure.",
+  },
+  {
+    q: "When do results come out?",
+    a: "Status updates are shared through your APEC registration dossier as seats are finalized. Accepted, interview and pending records are all communicated there.",
+  },
+];
+
+export const PARTNERS = [
+  { name: "Alumil", src: "/logos/alumil-logo.png" },
+  { name: "Siemens", src: "/logos/Siemens-Logo.png" },
+];
