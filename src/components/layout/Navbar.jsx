@@ -8,6 +8,7 @@ const links = [
   { to: '/choose', label: 'Choose' },
   { to: '/multiverse', label: 'Multiverse' },
   { to: '/results', label: 'Results' },
+  { to: '/feedback', label: 'Feedback' },
 ];
 
 export default function Navbar() {

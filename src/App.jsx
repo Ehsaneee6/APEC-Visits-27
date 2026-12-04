@@ -8,7 +8,7 @@ import MultiversePage from '@/features/nexus/MultiversePage';
 import ApplyPage from '@/features/forms/ApplyPage';
 import AdminPage from '@/features/admin/AdminPage';
 import NotFound from '@/features/NotFound';
-
+import FeedbackPage from './features/feedback/FeedbackPage';
 export default function App() {
   return (
     <Routes>
@@ -20,6 +20,7 @@ export default function App() {
         <Route path="apply" element={<ApplyPage />} />
         <Route path="results" element={<ResultsPage />} />
         <Route path="admin" element={<AdminPage />} />
+        <Route path="feedback" element={<FeedbackPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
