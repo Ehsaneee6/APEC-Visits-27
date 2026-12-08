@@ -9,28 +9,28 @@ export const DISCIPLINES = [
     id: "electrical",
     code: "EE",
     name: "Electrical",
-    color: "#60a5fa",
+    color: "#d71f2f",
     subs: ["Power", "Communication", "Computer"],
   },
   {
     id: "mechanical",
     code: "ME",
     name: "Mechanical",
-    color: "#fb923c",
+    color: "#ef4444",
     subs: ["Mechatronics", "Automotive", "Production", "Power"],
   },
   {
     id: "civil",
     code: "CE",
     name: "Civil",
-    color: "#a3e635",
+    color: "#ffffff",
     subs: ["Structural", "Public Works", "Irrigation & Hydraulics"],
   },
   {
     id: "architecture",
     code: "AR",
     name: "Architecture",
-    color: "#f472b6",
+    color: "#9ca3af",
     subs: ["Architectural Design", "Urban Planning"],
   },
 ];
@@ -55,6 +55,6 @@ export const FAQS = [
 ];
 
 export const PARTNERS = [
-  { name: "Alumil", src: "/logos/alumil-logo.png" },
-  { name: "Siemens", src: "/logos/Siemens-Logo.png" },
+  { name: "Alumil", src: "/logos/alumil-logo.png", href: "https://www.alumil.com/egypt/homeowners" },
+  { name: "Siemens", src: "/logos/Siemens-Logo.png", href: "https://www.siemens.com/en-us/" },
 ];

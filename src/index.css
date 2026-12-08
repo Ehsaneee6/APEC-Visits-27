@@ -1,17 +1,25 @@
 @import "tailwindcss";
 
-/* stylelint-disable at-rule-no-unknown -- Tailwind CSS v4 directives */
+/* ---------- Strict APEC brand palette ----------
+   Only: APEC Red (#d71f2f), Crimson (#ef4444), Void Black (#04030a),
+   White (#ffffff) and metallic grays for secondary text. */
 @theme {
+  /* Remove Tailwind's default rainbow before declaring the APEC palette. */
+  --color-*: initial;
+
   --font-display: "Exo 2", system-ui, sans-serif;
   --font-body: "Rajdhani", system-ui, sans-serif;
   --font-mono: "Share Tech Mono", ui-monospace, monospace;
+
   --color-void: #04030a;
-  --color-time: #2dff8a;
   --color-apec: #d71f2f;
-  --color-rift: #ef4444;
-  --color-signal: #22d3ee;
+  --color-crimson: #ef4444;
+  --color-steel: #9ca3af;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-inherit: inherit;
 }
-/* stylelint-enable at-rule-no-unknown */
 
 html {
   scroll-behavior: smooth;
@@ -23,25 +31,28 @@ body {
   margin: 0;
   font-family: var(--font-body);
   background: #04030a;
-  color: #e8e6f0;
+  color: #ffffff;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgba(45, 255, 138, 0.35);
-  color: #fff;
+  background: rgba(215, 31, 47, 0.5);
+  color: #ffffff;
 }
 
 :focus-visible {
-  outline: 2px solid #2dff8a;
+  outline: 2px solid #ef4444;
   outline-offset: 3px;
 }
 
 /* ---------- Keyframes: transform / opacity only ---------- */
 @keyframes spin-rotate {
+  from {
+    transform: translate3d(-50%, -50%, 0) rotate(0deg);
+  }
   to {
-    rotate: 360deg;
+    transform: translate3d(-50%, -50%, 0) rotate(360deg);
   }
 }
 @keyframes float-y {
@@ -62,16 +73,6 @@ body {
     opacity: 0.9;
   }
 }
-@keyframes ping-ring {
-  0% {
-    transform: translate(-50%, -50%) scale(0.6);
-    opacity: 0.8;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(2.6);
-    opacity: 0;
-  }
-}
 @keyframes chevron {
   0%,
   100% {
@@ -80,15 +81,6 @@ body {
   }
   50% {
     transform: translate3d(0, 8px, 0);
-    opacity: 1;
-  }
-}
-@keyframes pulse-soft {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-  50% {
     opacity: 1;
   }
 }
@@ -101,7 +93,55 @@ body {
   }
 }
 
-/* ---------- Starfield: static gradients, only opacity animates ---------- */
+/* ---------- Hero danger beacon: slow red alert pulse ---------- */
+@keyframes danger-field {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.06);
+  }
+}
+@keyframes danger-ring {
+  0%,
+  100% {
+    opacity: 0.24;
+    box-shadow:
+      0 0 22px 4px rgba(215, 31, 47, 0.2),
+      inset 0 0 24px rgba(215, 31, 47, 0.15);
+  }
+  50% {
+    opacity: 0.72;
+    box-shadow:
+      0 0 70px 18px rgba(215, 31, 47, 0.42),
+      inset 0 0 46px rgba(239, 68, 68, 0.26);
+  }
+}
+.hero-beacon__field {
+  position: absolute;
+  inset: 8%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(239, 68, 68, 0.5) 0%,
+    rgba(215, 31, 47, 0.26) 38%,
+    rgba(215, 31, 47, 0) 68%
+  );
+  animation: danger-field 4.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.hero-beacon__ring {
+  position: absolute;
+  inset: 26%;
+  border-radius: 9999px;
+  animation: danger-ring 4.4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+/* ---------- Starfield: white / gray / crimson only ---------- */
 .stars,
 .stars-b {
   position: absolute;
@@ -109,69 +149,92 @@ body {
   pointer-events: none;
 }
 .stars {
-  background-image: radial-gradient(1.5px 1.5px at 8% 14%, #fff, transparent),
-    radial-gradient(1px 1px at 17% 72%, #cbd5ff, transparent),
-    radial-gradient(1.5px 1.5px at 26% 38%, #fff, transparent),
-    radial-gradient(1px 1px at 34% 88%, #fff, transparent),
-    radial-gradient(1px 1px at 43% 22%, #c4b5fd, transparent),
-    radial-gradient(1.5px 1.5px at 52% 62%, #fff, transparent),
-    radial-gradient(1px 1px at 61% 10%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 69% 46%, #bae6fd, transparent),
-    radial-gradient(1px 1px at 77% 82%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 85% 28%, #fecaca, transparent),
-    radial-gradient(1px 1px at 92% 60%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 96% 12%, #fff, transparent);
-  opacity: 0.7;
+  background-image: radial-gradient(1.5px 1.5px at 8% 14%, #ffffff, transparent),
+    radial-gradient(1px 1px at 17% 72%, #d1d5db, transparent),
+    radial-gradient(1.5px 1.5px at 26% 38%, #ffffff, transparent),
+    radial-gradient(1px 1px at 34% 88%, #9ca3af, transparent),
+    radial-gradient(1px 1px at 43% 22%, #ef4444, transparent),
+    radial-gradient(1.5px 1.5px at 52% 62%, #ffffff, transparent),
+    radial-gradient(1px 1px at 61% 10%, #d1d5db, transparent),
+    radial-gradient(1.5px 1.5px at 69% 46%, #ffffff, transparent),
+    radial-gradient(1px 1px at 77% 82%, #9ca3af, transparent),
+    radial-gradient(1.5px 1.5px at 85% 28%, #ef4444, transparent),
+    radial-gradient(1px 1px at 92% 60%, #ffffff, transparent),
+    radial-gradient(1.5px 1.5px at 96% 12%, #d1d5db, transparent);
+  opacity: 0.6;
 }
 .stars-b {
-  background-image: radial-gradient(2px 2px at 12% 50%, #fff, transparent),
-    radial-gradient(2px 2px at 38% 12%, #a5f3fc, transparent),
-    radial-gradient(2px 2px at 58% 80%, #fff, transparent),
-    radial-gradient(2px 2px at 74% 34%, #e9d5ff, transparent),
-    radial-gradient(2px 2px at 90% 90%, #fff, transparent);
+  background-image: radial-gradient(2px 2px at 12% 50%, #ffffff, transparent),
+    radial-gradient(2px 2px at 38% 12%, #d1d5db, transparent),
+    radial-gradient(2px 2px at 58% 80%, #ffffff, transparent),
+    radial-gradient(2px 2px at 74% 34%, #ef4444, transparent),
+    radial-gradient(2px 2px at 90% 90%, #ffffff, transparent);
   animation: twinkle 4s ease-in-out infinite;
 }
 
-/* ---------- Hero worlds ---------- */
-.world-a {
-  background:
-    repeating-linear-gradient(0deg, rgba(167, 139, 250, 0.12) 0 1px, transparent 1px 46px),
-    repeating-linear-gradient(90deg, rgba(167, 139, 250, 0.12) 0 1px, transparent 1px 46px),
-    radial-gradient(60% 50% at 35% 50%, rgba(124, 58, 237, 0.7), transparent 70%),
-    radial-gradient(40% 30% at 70% 85%, rgba(59, 130, 246, 0.5), transparent 70%),
-    linear-gradient(90deg, #08051a 0%, #150c3d 100%);
-}
-.world-b {
-  background:
-    repeating-linear-gradient(0deg, rgba(251, 146, 60, 0.12) 0 1px, transparent 1px 46px),
-    repeating-linear-gradient(90deg, rgba(251, 146, 60, 0.12) 0 1px, transparent 1px 46px),
-    radial-gradient(60% 50% at 65% 50%, rgba(225, 29, 46, 0.65), transparent 70%),
-    radial-gradient(40% 30% at 30% 18%, rgba(251, 146, 60, 0.45), transparent 70%),
-    linear-gradient(270deg, #1a0508 0%, #2c0a0d 100%);
+/* ---------- The continuous red energy backbone ---------- */
+.energy-line {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #ef4444 10%,
+    #d71f2f 72%,
+    rgba(215, 31, 47, 0) 100%
+  );
+  box-shadow:
+    0 0 12px 2px rgba(239, 68, 68, 0.9),
+    0 0 46px 8px rgba(215, 31, 47, 0.4);
 }
 
-/* Time Stone gem */
-.stone {
+/* ---------- Intro frame: the red flow wraps the copy, then drops into the backbone ---------- */
+.intro-frame {
   position: relative;
-  width: 38px;
-  height: 38px;
-  rotate: 45deg;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #eafff3 0%, #2dff8a 45%, #07a850 100%);
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 2px;
   box-shadow:
-    0 0 24px 6px rgba(45, 255, 138, 0.8),
-    0 0 90px 24px rgba(45, 255, 138, 0.4);
+    0 0 30px rgba(215, 31, 47, 0.35),
+    0 0 70px rgba(239, 68, 68, 0.12);
 }
-.stone::after {
+.intro-frame::before {
   content: "";
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 100%;
-  height: 100%;
-  border: 2px solid #2dff8a;
-  border-radius: 6px;
-  animation: ping-ring 2.6s ease-out infinite;
+  width: 220%;
+  aspect-ratio: 1;
+  z-index: -1;
+  transform: translate3d(-50%, -50%, 0) rotate(0deg);
+  background: conic-gradient(
+    from 0deg,
+    #d71f2f 0%,
+    #ef4444 18%,
+    #ffffff 26%,
+    #ef4444 34%,
+    #d71f2f 55%,
+    #d71f2f 100%
+  );
+  animation: spin-rotate 9s linear infinite;
+  will-change: transform;
+}
+.intro-frame__inner {
+  position: relative;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background:
+    radial-gradient(90% 120% at 50% 0%, rgba(215, 31, 47, 0.18), transparent 62%),
+    #04030a;
+}
+.intro-connector {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 3px;
+  height: 64px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #ef4444, #d71f2f);
+  box-shadow: 0 0 12px 2px rgba(239, 68, 68, 0.75);
 }
 
 /* ---------- Scroll reveal ---------- */
@@ -187,7 +250,7 @@ body {
   transform: none;
 }
 
-/* ---------- Active anomaly: rift frame (APEC red) ---------- */
+/* ---------- Active node: animated crimson rift border ---------- */
 .rift-frame {
   position: relative;
   isolation: isolate;
@@ -196,7 +259,7 @@ body {
   padding: 3px;
   box-shadow:
     0 0 36px rgba(215, 31, 47, 0.55),
-    0 0 90px rgba(239, 68, 68, 0.25);
+    0 0 90px rgba(239, 68, 68, 0.22);
 }
 .rift-frame::before {
   content: "";
@@ -205,44 +268,247 @@ body {
   top: 50%;
   width: 220%;
   aspect-ratio: 1;
-  translate: -50% -50%;
   z-index: -1;
+  transform: translate3d(-50%, -50%, 0) rotate(0deg);
   background: conic-gradient(
     from 0deg,
     #d71f2f,
     #ef4444,
-    #fca5a5,
-    #d71f2f,
+    #ffffff,
     #ef4444,
-    #7f1d1d,
+    #d71f2f,
+    #04030a,
     #d71f2f
   );
   animation: spin-rotate 7s linear infinite;
-  will-change: rotate;
+  will-change: transform;
 }
 .rift-gap {
   border-radius: 21px;
-  background: #000;
+  background: #04030a;
   padding: 8px;
-  box-shadow: inset 0 0 28px 6px #000;
+  box-shadow: inset 0 0 28px 6px #04030a;
 }
 .rift-inner {
   position: relative;
   overflow: hidden;
   border-radius: 15px;
-  border: 1px solid rgba(248, 113, 113, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   background:
-    radial-gradient(90% 70% at 100% 0%, rgba(215, 31, 47, 0.28), transparent 60%),
-    radial-gradient(70% 60% at 0% 100%, rgba(239, 68, 68, 0.2), transparent 60%),
-    #0a0305;
+    radial-gradient(90% 70% at 100% 0%, rgba(215, 31, 47, 0.26), transparent 60%),
+    radial-gradient(70% 60% at 0% 100%, rgba(239, 68, 68, 0.16), transparent 60%),
+    #04030a;
 }
 .rift-inner::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(100deg, transparent 35%, rgba(248, 113, 113, 0.14) 50%, transparent 65%);
+  background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.08) 50%, transparent 65%);
   animation: sweep 6s ease-in-out infinite;
+}
+
+/* ---------- Discipline → specialty tree ----------
+   Mobile: one branch spine with the specialties hanging in a column.
+   Desktop: the panel drops from the major and fans out either side of a trunk. */
+.sub-tree {
+  position: relative;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    max-height 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sub-tree.is-open {
+  max-height: 24rem;
+  opacity: 1;
+  pointer-events: auto;
+}
+.sub-tree__stem,
+.sub-tree__trunk {
+  display: none;
+}
+.sub-tree__list {
+  position: relative;
+  margin: 0;
+  padding: 0.7rem 0 0.25rem 3.3rem;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+/* the branch the specialties sprout from — drops from the major's badge */
+.sub-tree__list::before {
+  content: "";
+  position: absolute;
+  left: 2.7rem;
+  top: 0;
+  bottom: 1.1rem;
+  border-left: 2px dotted rgba(255, 255, 255, 0.26);
+  border-color: color-mix(in srgb, var(--branch) 55%, transparent);
+}
+.sub-tree__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.sub-tree__link {
+  position: absolute;
+  left: -0.6rem;
+  top: 50%;
+  width: 0.6rem;
+  border-top: 2px dotted rgba(255, 255, 255, 0.26);
+  border-color: color-mix(in srgb, var(--branch) 55%, transparent);
+}
+.sub-tree__item::after {
+  content: "";
+  position: absolute;
+  left: -0.7rem;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 999px;
+  background: var(--branch);
+  box-shadow: 0 0 8px var(--branch);
+}
+.sub-tree__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(4, 3, 10, 0.9);
+  padding: 0.35rem 0.8rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff;
+  backdrop-filter: blur(4px);
+  transform-origin: left center;
+  transition:
+    filter 0.3s ease,
+    transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+/* Hover reacts on the pill only, so the dotted connector stays put. */
+.sub-tree__pill:hover {
+  filter: brightness(1.18);
+  transform: scale(1.05);
+}
+
+@media (min-width: 1024px) {
+  .sub-tree {
+    position: absolute;
+    top: calc(100% + 1.15rem);
+    left: 50%;
+    width: 26rem;
+    max-width: calc(100vw - 2rem);
+    max-height: none;
+    overflow: visible;
+    padding: 1rem 1rem 1.05rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    background: rgba(4, 3, 10, 0.94);
+    backdrop-filter: blur(10px);
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.6),
+      0 0 34px rgba(215, 31, 47, 0.12);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, -8px);
+    transition:
+      opacity 0.26s ease,
+      transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+      visibility 0.26s;
+  }
+  .sub-tree.is-open {
+    max-height: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+  }
+  /* stem bridges the gap between the major card and the panel */
+  .sub-tree__stem {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 2px;
+    height: 1.15rem;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #ef4444, #d71f2f);
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.7);
+  }
+  .sub-tree__trunk {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 1.5rem;
+    width: 0;
+    transform: translateX(-50%);
+    border-left: 2px dotted color-mix(in srgb, var(--branch) 60%, transparent);
+  }
+  .sub-tree__list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2rem;
+    row-gap: 0.7rem;
+    padding: 0;
+  }
+  .sub-tree__list::before {
+    display: none;
+  }
+  .sub-tree__item,
+  .sub-tree__item.is-left {
+    justify-content: flex-end;
+  }
+  .sub-tree__item.is-right {
+    justify-content: flex-start;
+  }
+  .sub-tree__item.is-solo {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+  .sub-tree__item::after {
+    display: none;
+  }
+  .sub-tree__link {
+    left: -1rem;
+    width: 1rem;
+  }
+  .sub-tree__item.is-left .sub-tree__link {
+    left: auto;
+    right: -1rem;
+  }
+  .sub-tree__item.is-solo .sub-tree__link {
+    left: 50%;
+    top: auto;
+    bottom: 100%;
+    width: 0;
+    height: 0.7rem;
+    border-top: 0;
+    border-left: 2px dotted color-mix(in srgb, var(--branch) 55%, transparent);
+    transform: translateX(-50%);
+  }
+  .sub-tree__pill {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.78rem;
+  }
+  .sub-tree__item.is-left .sub-tree__pill {
+    transform-origin: right center;
+  }
+  .sub-tree__item.is-right .sub-tree__pill {
+    transform-origin: left center;
+  }
+  .sub-tree__item.is-solo .sub-tree__pill {
+    transform-origin: center top;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -253,6 +519,9 @@ body {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  .timeline-split {
+    --draw: 1 !important;
   }
   *,
   *::before,

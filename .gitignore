@@ -1,12 +1,5 @@
-<<<<<<< HEAD
 node_modules/
 dist/
 .vite/
 *.log
-=======
-node_modules
-dist
-.env
-.env.local
->>>>>>> 2f807b57734063dc7dd9919114fb0de16584a9f6
 .DS_Store

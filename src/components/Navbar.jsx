@@ -24,13 +24,13 @@ export default function Navbar() {
     <header
       className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
         solid || open
-          ? "border-white/10 bg-black/85 backdrop-blur-md"
+          ? "border-white/10 bg-void/85 backdrop-blur-md"
           : "border-transparent bg-transparent"
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+      <div className="flex h-14 w-full items-center justify-between px-6 sm:h-16 sm:px-10 lg:px-14">
         <a href="#top" aria-label="APEC Visits home">
-          <Logo idSuffix="nav" />
+          <Logo />
         </a>
 
         <nav className="hidden items-center gap-8 lg:flex" aria-label="Primary">
@@ -38,7 +38,7 @@ export default function Navbar() {
             <a
               key={l.href}
               href={l.href}
-              className="relative text-sm font-bold uppercase tracking-[0.18em] text-white/70 transition-[color,transform] duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] hover:-translate-y-0.5 hover:text-rift after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-0 after:bg-rift after:transition-[width] after:duration-200 after:content-[''] hover:after:w-full"
+              className="relative text-sm font-bold uppercase tracking-[0.18em] text-white/70 transition-[color,transform] duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] hover:-translate-y-0.5 hover:text-crimson after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-0 after:bg-crimson after:transition-[width] after:duration-200 after:content-[''] hover:after:w-full"
             >
               {l.label}
             </a>
@@ -53,7 +53,7 @@ export default function Navbar() {
 
         <button
           type="button"
-          className="grid h-10 w-10 place-items-center rounded-md border border-white/20 lg:hidden"
+          className="grid h-9 w-9 place-items-center rounded-md border border-white/20 sm:h-10 sm:w-10 lg:hidden"
           aria-label="Toggle menu"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
@@ -79,13 +79,13 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <nav className="flex flex-col gap-1 border-t border-white/10 px-5 pb-5 pt-3 lg:hidden" aria-label="Mobile">
+        <nav className="flex flex-col gap-1 border-t border-white/10 px-5 pb-4 pt-2 sm:pb-5 sm:pt-3 lg:hidden" aria-label="Mobile">
           {LINKS.map((l) => (
             <a
               key={l.href}
               href={l.href}
               onClick={() => setOpen(false)}
-              className="rounded-md px-3 py-3 text-sm font-bold uppercase tracking-[0.18em] text-white/80 transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] hover:translate-x-1 hover:bg-white/5 hover:text-red-300"
+              className="rounded-md px-3 py-2.5 text-sm font-bold uppercase tracking-[0.18em] text-white/80 transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] hover:translate-x-1 hover:bg-white/5 hover:text-crimson sm:py-3"
             >
               {l.label}
             </a>
@@ -93,7 +93,7 @@ export default function Navbar() {
           <a
             href={REGISTRATION_URL}
             onClick={() => setOpen(false)}
-            className="mt-2 rounded-sm bg-apec px-5 py-3 text-center text-sm font-bold uppercase tracking-[0.18em] text-white transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(239,68,68,0.8)] active:translate-y-0 active:scale-[0.98]"
+            className="mt-2 rounded-sm bg-apec px-5 py-2.5 text-center text-sm font-bold uppercase tracking-[0.18em] text-white transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(239,68,68,0.8)] active:translate-y-0 active:scale-[0.98] sm:py-3"
           >
             Register now
           </a>

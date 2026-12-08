@@ -2,38 +2,70 @@ import { useEffect, useRef, useState } from "react";
 import Reveal from "./Reveal.jsx";
 import { DISCIPLINES } from "../data.js";
 
-const GREEN = "#2dff8a";
-const RED = "#ef4444";
-const EASE = "cubic-bezier(0.2, 0.9, 0.25, 1)";
+const RED = "#d71f2f";
+const CRIMSON = "#ef4444";
+const WHITE = "#ffffff";
+const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
-// Short elbow connecting the main (green) timeline to the Visits branch card.
-function Connector() {
-  return (
-    <>
-      <span
-        aria-hidden="true"
-        className="absolute top-16 -left-8 h-0.5 w-8 xl:-left-[72px] xl:top-1/2 xl:w-[72px]"
-        style={{
-          background: `linear-gradient(90deg, ${GREEN}, ${RED})`,
-          boxShadow: `0 0 12px ${RED}`,
-        }}
-      />
-      <span
-        aria-hidden="true"
-        className="absolute top-16 -left-10 -mt-[7px] h-4 w-4 rounded-full border-2 bg-black xl:-left-20 xl:top-1/2"
-        style={{ borderColor: GREEN, boxShadow: `0 0 14px ${GREEN}` }}
-      />
-    </>
-  );
-}
+const rgb = (hex) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+};
+
+const alpha = (hex, a) => `rgba(${rgb(hex)}, ${a})`;
+
+// Runway above the four majors where their branch paths fan out.
+const BAND = 180;
+// Branch path colours in DISCIPLINES order: Electrical, Mechanical, Civil, Architecture.
+const BRANCH_COLORS = [RED, CRIMSON, WHITE, WHITE];
+// Terminal fork: one trunk opens into three symmetric pathways.
+const SPLIT_PATHS = [
+  "M 180 3 C 176 58 118 96 76 194",
+  "M 180 3 C 180 66 180 128 180 194",
+  "M 180 3 C 184 58 242 96 284 194",
+];
 
 export default function MultiverseTimeline() {
   const [active, setActive] = useState(null);
-  const pointerType = useRef("mouse");
+  const [gridBox, setGridBox] = useState({ w: 0, h: 0, cardH: 0, gap: 0 });
+  const gridRef = useRef(null);
   const trackRef = useRef(null);
   const fillRef = useRef(null);
+  const splitRef = useRef(null);
 
-  // Main timeline "charges up" as it scrolls through the viewport.
+  // Measure the majors grid so the branch paths can land exactly on each card.
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el) return;
+    const measure = () => {
+      const card = el.querySelector("[aria-expanded]");
+      const gap = parseFloat(window.getComputedStyle(el).rowGap) || 32;
+      const cardH = card ? card.getBoundingClientRect().height : 70;
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      setGridBox((prev) =>
+        prev.w === w && prev.h === h && prev.cardH === cardH && prev.gap === gap
+          ? prev
+          : { w, h, cardH, gap },
+      );
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Clicking anywhere outside the majors closes the open specialty tree.
+  useEffect(() => {
+    if (active === null) return;
+    const onDown = (event) => {
+      if (!gridRef.current?.contains(event.target)) setActive(null);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [active]);
+
+  // The backbone charges up as the section scrolls through the viewport.
   useEffect(() => {
     const track = trackRef.current;
     const fill = fillRef.current;
@@ -60,269 +92,366 @@ export default function MultiverseTimeline() {
     };
   }, []);
 
-  const handleClick = (i, e) => {
-    if (pointerType.current === "mouse" && e.detail > 0) setActive(i);
-    else setActive((cur) => (cur === i ? null : i));
-  };
+  // The terminal fork draws itself as it travels up the viewport.
+  useEffect(() => {
+    const el = splitRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      if (reduced.matches) {
+        el.style.setProperty("--draw", "1");
+        return;
+      }
+      const r = el.getBoundingClientRect();
+      const start = window.innerHeight * 0.9;
+      const end = window.innerHeight * 0.55;
+      const travel = Math.max(1, start - end + r.height);
+      const p = Math.min(1, Math.max(0, (start - r.top) / travel));
+      el.style.setProperty("--draw", p.toFixed(4));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    const onMotionChange = () => onScroll();
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    reduced.addEventListener("change", onMotionChange);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      reduced.removeEventListener("change", onMotionChange);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const handleClick = (i) => setActive((cur) => (cur === i ? null : i));
+
+  // Branch paths fan out of the active node and land on the top-centre of each card.
+  const mid = gridBox.w / 2;
+  const colW = (gridBox.w - gridBox.gap) / 2;
+  const leftCenter = colW / 2;
+  const rightCenter = gridBox.w - colW / 2;
+  const rowGapMid = gridBox.cardH + gridBox.gap / 2;
+  const row2Top = gridBox.cardH + gridBox.gap;
+  const corner = 10;
+  const leftSpine = mid - 9;
+  const rightSpine = mid + 9;
+  const branches =
+    gridBox.w > 0
+      ? [
+          {
+            c: BRANCH_COLORS[0],
+            d: `M ${mid} ${-BAND} C ${mid - gridBox.w * 0.03} ${-BAND / 2}, ${leftCenter} ${-BAND * 0.61}, ${leftCenter} 0`,
+          },
+          {
+            c: BRANCH_COLORS[1],
+            d: `M ${mid} ${-BAND} C ${mid + gridBox.w * 0.03} ${-BAND / 2}, ${rightCenter} ${-BAND * 0.61}, ${rightCenter} 0`,
+          },
+          {
+            c: BRANCH_COLORS[2],
+            d: `M ${mid} ${-BAND} C ${mid - 5} ${-BAND + 45}, ${leftSpine} ${-BAND + 65}, ${leftSpine} ${-BAND + 95} L ${leftSpine} ${rowGapMid - corner} Q ${leftSpine} ${rowGapMid} ${leftSpine - corner} ${rowGapMid} L ${leftCenter + corner} ${rowGapMid} Q ${leftCenter} ${rowGapMid} ${leftCenter} ${rowGapMid + corner} L ${leftCenter} ${row2Top}`,
+          },
+          {
+            c: BRANCH_COLORS[3],
+            d: `M ${mid} ${-BAND} C ${mid + 5} ${-BAND + 45}, ${rightSpine} ${-BAND + 65}, ${rightSpine} ${-BAND + 95} L ${rightSpine} ${rowGapMid - corner} Q ${rightSpine} ${rowGapMid} ${rightSpine + corner} ${rowGapMid} L ${rightCenter - corner} ${rowGapMid} Q ${rightCenter} ${rowGapMid} ${rightCenter} ${rowGapMid + corner} L ${rightCenter} ${row2Top}`,
+          },
+        ]
+      : [];
 
   return (
-    <section id="timeline" className="relative scroll-mt-16 overflow-hidden bg-void px-5 pb-28 pt-24 sm:px-8">
+    <section id="timeline" className="relative scroll-mt-16 overflow-hidden bg-void px-5 pb-20 pt-16 sm:px-8 sm:pb-28 sm:pt-24">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(50% 30% at 80% 18%, rgba(215,31,47,0.18), transparent 70%), radial-gradient(40% 30% at 10% 70%, rgba(45,255,138,0.08), transparent 70%)",
+            "radial-gradient(50% 28% at 50% 12%, rgba(215,31,47,0.2), transparent 70%), radial-gradient(40% 30% at 50% 92%, rgba(239,68,68,0.08), transparent 70%)",
         }}
       />
       <div className="stars opacity-40" />
 
       <div className="relative mx-auto max-w-6xl">
-        <Reveal className="mb-16 max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-[0.35em] text-time">Season map // Prime timeline</p>
-          <h2 className="mt-3 font-display text-4xl font-extrabold uppercase italic leading-none text-white sm:text-6xl">
-            One timeline.
-            <br />
-            Many universes.
-          </h2>
-          <p className="mt-5 text-lg leading-snug text-white/65 sm:text-xl">
-            The Time Stone opens a single path: <span className="font-bold text-red-300">APEC Visits</span>.
-            Hover or tap a major to reveal the departments inside it.
-          </p>
+        <Reveal className="relative mx-auto mb-16 max-w-2xl text-center lg:max-w-3xl">
+          <div className="intro-frame">
+            <div className="intro-frame__inner px-5 py-6 sm:px-10 sm:py-8">
+              <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-crimson">
+                A new timeline has revealed!
+              </p>
+              <h2 className="mt-3 font-display text-[1.35rem] font-extrabold uppercase italic leading-none text-white min-[360px]:text-2xl sm:text-4xl md:text-5xl lg:text-6xl">
+                One opportunity.{" "}
+                <span className="whitespace-nowrap">Multiple Realities.</span>
+              </h2>
+              <p className="mt-5 text-base leading-snug text-white/60 sm:text-xl">
+                Every visit is an alternate timeline taking students inside a different engineering
+                company. Follow a branch to see where it leads.
+              </p>
+            </div>
+          </div>
+          <span className="intro-connector" aria-hidden="true" />
         </Reveal>
 
-        <div ref={trackRef} className="relative pl-[60px] xl:pl-[130px]">
-          {/* Main glowing green timeline */}
-          <div
-            aria-hidden="true"
-            className="absolute bottom-0 left-[26px] top-0 w-[3px] rounded-full bg-time/10 xl:left-14"
-          >
+        <div ref={trackRef} className="relative">
+          {/* The same red energy line from the hero, now the vertical backbone */}
+          <div className="absolute bottom-0 left-1/2 top-0 w-[3px] -translate-x-1/2 bg-crimson/10">
             <div
               ref={fillRef}
-              className="h-full w-full origin-top rounded-full will-change-transform"
-              style={{
-                transform: "scaleY(0)",
-                background: `linear-gradient(180deg, ${GREEN}, #b6ffd6)`,
-                boxShadow: `0 0 12px 2px ${GREEN}, 0 0 40px 6px rgba(45,255,138,0.35)`,
-              }}
+              className="energy-line h-full w-full origin-top will-change-transform"
+              style={{ transform: "scaleY(0)" }}
+              aria-hidden="true"
             />
           </div>
 
-          {/* Origin */}
-          <Reveal className="relative mb-14">
+          {/* Entry node */}
+          <div className="relative z-10 flex justify-center">
             <span
+              className="h-4 w-4 rotate-45 border-2 border-crimson bg-void"
+              style={{ boxShadow: "0 0 18px 3px rgba(215,31,47,0.9)" }}
               aria-hidden="true"
-              className="absolute -left-[41px] top-1 h-5 w-5 rotate-45 rounded-[3px] bg-time xl:-left-[81px]"
-              style={{ boxShadow: `0 0 20px 4px ${GREEN}` }}
             />
-            <p className="text-xs font-bold uppercase tracking-[0.3em] text-time">Origin point</p>
-            <p className="mt-1 font-display text-xl font-bold italic text-white">Season begins</p>
-          </Reveal>
+          </div>
 
-          {/* ACTIVE ANOMALY — APEC VISITS */}
-          <Reveal id="disciplines" className="relative mb-24 scroll-mt-24">
-            <Connector />
-            <div className="xl:flex xl:items-stretch">
-              {/* Rift card: spinning red border + black void gap */}
-              <div className="xl:flex xl:w-[310px] xl:shrink-0 xl:items-center">
-                <div className="rift-frame w-full transition-transform duration-300 ease-[cubic-bezier(0.2,0.9,0.25,1)] hover:scale-[1.015]">
-                  <div className="rift-gap">
-                    <div className="rift-inner p-5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-red-300">
-                          <span className="relative flex h-2.5 w-2.5">
-                            <span className="absolute inset-0 rounded-full bg-red-400 animate-[pulse-soft_1.4s_ease-in-out_infinite]" />
-                            <span className="relative h-2.5 w-2.5 rounded-full bg-red-300" />
-                          </span>
-                          Active anomaly
-                        </span>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">S-01</span>
-                      </div>
-                      <h3 className="mt-3 font-display text-4xl font-extrabold uppercase italic leading-none text-white drop-shadow-[0_0_16px_rgba(239,68,68,0.95)]">
-                        APEC
-                        <br />
-                        Visits
-                      </h3>
-                      <p className="mt-3 text-lg leading-snug text-white/70">
-                        Field visits that take students inside factories, software hubs and engineering
-                        sites across every discipline.
-                      </p>
-                      <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-red-300/90">
-                        4 majors · 12 specialties
-                      </p>
-                    </div>
-                  </div>
+          {/* ACTIVE NODE — APEC VISITS, wrapped by the glowing red border */}
+          <Reveal id="disciplines" className="relative z-10 mx-auto mt-12 max-w-lg scroll-mt-24">
+            <div className="rift-frame transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.015]">
+              <div className="rift-gap">
+                <div className="rift-inner px-5 py-6 text-center sm:px-10 sm:py-8">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-crimson">
+                    Active node // S-01
+                  </p>
+                  <h3 className="mt-3 whitespace-nowrap font-display text-[2rem] font-extrabold uppercase italic leading-none text-white drop-shadow-[0_0_18px_rgba(215,31,47,0.9)] min-[360px]:text-4xl sm:text-6xl">
+                    APEC Visits
+                  </h3>
+                  <p className="mx-auto mt-4 max-w-sm text-[15px] leading-snug text-white/65 sm:text-base">
+                    Field visits that take students inside factories, software hubs and engineering
+                    sites across every discipline.
+                  </p>
+                  <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.2em] text-white/45">
+                    4 majors · 12 specialties
+                  </p>
                 </div>
-              </div>
-
-              {/* Fan of dotted branches (desktop) */}
-              <div className="relative hidden w-[110px] shrink-0 xl:block" aria-hidden="true">
-                <span
-                  className="absolute left-0 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-red-400"
-                  style={{ boxShadow: "0 0 14px 3px #ef4444" }}
-                />
-                <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full overflow-visible">
-                  {DISCIPLINES.map((d, i) => {
-                    const y = (i + 0.5) * 25;
-                    const on = active === i;
-                    const dim = active !== null && !on;
-                    return (
-                      <path
-                        key={d.id}
-                        d={`M0 50 C 55 50, 45 ${y} 100 ${y}`}
-                        fill="none"
-                        stroke={d.color}
-                        strokeWidth={on ? 3.5 : 2.5}
-                        strokeLinecap="round"
-                        strokeDasharray="1 8"
-                        vectorEffect="non-scaling-stroke"
-                        style={{
-                          opacity: on ? 1 : dim ? 0.2 : 0.6,
-                          transition: `opacity .2s ease, filter .2s ease`,
-                          filter: on ? `drop-shadow(0 0 7px ${d.color})` : "none",
-                        }}
-                      />
-                    );
-                  })}
-                </svg>
-              </div>
-
-              {/* Four majors + their floating sub-departments */}
-              <div
-                className="relative max-xl:ml-5 max-xl:mt-5 max-xl:space-y-4 max-xl:border-l-2 max-xl:border-dotted max-xl:border-red-400/50 max-xl:pl-6 xl:grid xl:h-[368px] xl:w-[200px] xl:shrink-0 xl:grid-rows-4"
-                onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
-                onBlur={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget)) setActive(null);
-                }}
-                onKeyDown={(e) => e.key === "Escape" && setActive(null)}
-              >
-                {DISCIPLINES.map((d, i) => {
-                  const isOn = active === i;
-                  return (
-                    <div
-                      key={d.id}
-                      className={`group relative xl:flex xl:items-center ${isOn ? "z-30" : "z-10"}`}
-                      onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
-                    >
-                      {/* dotted stub (mobile) */}
-                      <span
-                        aria-hidden="true"
-                        className="absolute -left-6 top-7 w-6 border-t-2 border-dotted xl:hidden"
-                        style={{ borderColor: `${RED}aa` }}
-                      />
-                      <button
-                        type="button"
-                        aria-expanded={isOn}
-                        aria-controls={`subs-${d.id}`}
-                        onFocus={(e) => {
-                          if (e.target.matches(":focus-visible")) setActive(i);
-                        }}
-                        onPointerDown={(e) => (pointerType.current = e.pointerType)}
-                        onClick={(e) => handleClick(i, e)}
-                        className="flex w-full cursor-pointer select-none items-center gap-3 rounded-2xl border bg-[#07050d] px-3 py-2.5 text-left will-change-transform transition-[transform,box-shadow,border-color,filter] duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] hover:[--hover-x:5px] hover:brightness-110 active:[--press-x:-2px]"
-                        style={{
-                          "--active-x": isOn ? "9px" : "0px",
-                          transform:
-                            "translate3d(calc(var(--active-x, 0px) + var(--hover-x, 0px) + var(--press-x, 0px)), 0, 0)",
-                          borderColor: isOn ? d.color : `${d.color}66`,
-                          backgroundColor: isOn ? `${d.color}14` : "#07050d",
-                          boxShadow: isOn
-                            ? `0 0 34px ${d.color}99, inset 0 0 18px ${d.color}2e`
-                            : "0 0 0 rgba(0,0,0,0)",
-                          outlineColor: d.color,
-                        }}
-                      >
-                        <span
-                          className="grid h-10 w-10 shrink-0 place-items-center rounded-full border font-display text-xs font-extrabold transition-transform duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] group-hover:scale-110"
-                          style={{ color: d.color, borderColor: d.color, background: `${d.color}18` }}
-                        >
-                          {d.code}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-white/45">
-                            Major 0{i + 1}
-                          </span>
-                          <span className="block truncate font-display text-lg font-bold uppercase text-white">
-                            {d.name}
-                          </span>
-                        </span>
-                        <span
-                          className="text-xs font-bold transition-transform duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] group-hover:scale-125"
-                          style={{ color: d.color }}
-                          aria-hidden="true"
-                        >
-                          +{d.subs.length}
-                        </span>
-                      </button>
-
-                      {/* Glowing floating nodes */}
-                      <div
-                        id={`subs-${d.id}`}
-                        className={`transition-[opacity,max-height] duration-200 ease-out max-xl:overflow-hidden max-xl:pl-4 xl:absolute xl:left-full xl:top-1/2 xl:w-[250px] xl:-translate-y-1/2 xl:pl-5 ${
-                          isOn
-                            ? "opacity-100 max-xl:max-h-56 xl:pointer-events-auto"
-                            : "pointer-events-none opacity-0 max-xl:max-h-0"
-                        }`}
-                      >
-                        <ul className="m-0 flex list-none flex-col gap-2 p-0 max-xl:pt-3">
-                          {d.subs.map((s, j) => (
-                            <li
-                              key={s}
-                              className="flex cursor-default items-center will-change-transform hover:[--item-scale:1.06] hover:[--item-x:6px]"
-                              style={{
-                                "--enter-x": isOn ? "0px" : "-14px",
-                                "--enter-scale": isOn ? "1" : "0.94",
-                                transform:
-                                  "translate3d(calc(var(--enter-x) + var(--item-x, 0px)), 0, 0) scale(calc(var(--enter-scale) * var(--item-scale, 1)))",
-                                transition: `transform .28s ${EASE}, opacity .18s ease`,
-                                transitionDelay: isOn ? `${45 + j * 40}ms` : "0ms",
-                                opacity: isOn ? 1 : 0,
-                              }}
-                            >
-                              <span
-                                aria-hidden="true"
-                                className="mr-2 w-5 shrink-0 border-t-2 border-dotted"
-                                style={{ borderColor: `${d.color}aa` }}
-                              />
-                              <span
-                                className="inline-block cursor-default whitespace-nowrap rounded-full border bg-black/90 px-3.5 py-1.5 text-base font-semibold text-white transition-[filter] duration-200 hover:brightness-125"
-                                style={{
-                                  borderColor: d.color,
-                                  boxShadow: `0 0 18px ${d.color}a8, inset 0 0 10px ${d.color}25`,
-                                  animation: isOn
-                                    ? `float-y ${2.6 + j * 0.4}s ease-in-out ${j * 0.2}s infinite`
-                                    : "none",
-                                }}
-                              >
-                                <span
-                                  aria-hidden="true"
-                                  className="mr-2 inline-block h-1.5 w-1.5 rounded-full align-middle"
-                                  style={{ background: d.color, boxShadow: `0 0 8px ${d.color}` }}
-                                />
-                                {s}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  );
-                })}
               </div>
             </div>
           </Reveal>
 
-          {/* End of the single Visits branch */}
-          <Reveal className="relative">
-            <span
+          {/* Runway above the majors for the desktop branch fan */}
+          <div className="mt-10 hidden h-[180px] md:block" aria-hidden="true" />
+
+          {/* Four dotted branches + their sub-departments */}
+          <div
+            ref={gridRef}
+            className="relative z-10 mx-auto mt-10 grid max-w-4xl gap-5 sm:gap-6 md:mt-0 md:grid-cols-2 md:gap-8"
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) setActive(null);
+            }}
+            onKeyDown={(e) => e.key === "Escape" && setActive(null)}
+          >
+            {gridBox.w > 0 && (
+            <svg
+              viewBox={`0 0 ${gridBox.w} ${gridBox.h}`}
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible md:block"
               aria-hidden="true"
-              className="absolute -left-[39px] top-1 h-3 w-3 rounded-full bg-time xl:-left-[79px]"
-              style={{ boxShadow: `0 0 16px 4px ${GREEN}` }}
-            />
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/50">
-              ∞ End of the Visits branch · Registration open
-            </p>
-          </Reveal>
+            >
+              {branches.map((b, i) => {
+                const on = active === i;
+                const dim = active !== null && !on;
+                return (
+                  <g key={i}>
+                    <path
+                      d={b.d}
+                      fill="none"
+                      stroke={b.c}
+                      strokeWidth={7}
+                      strokeLinecap="round"
+                      strokeDasharray="1 9"
+                      vectorEffect="non-scaling-stroke"
+                      style={{ opacity: on ? 0.28 : 0, transition: "opacity .38s ease" }}
+                    />
+                    <path
+                      d={b.d}
+                      fill="none"
+                      stroke={b.c}
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeDasharray="1 9"
+                      vectorEffect="non-scaling-stroke"
+                      style={{
+                        opacity: on ? 1 : dim ? 0.16 : 0.5,
+                        transition: "opacity .38s ease",
+                      }}
+                    />
+                  </g>
+                );
+              })}
+            </svg>
+            )}
+
+            {DISCIPLINES.map((d, i) => {
+              const isOn = active === i;
+              return (
+                <div
+                  key={d.id}
+                  className={`group relative ${isOn ? "z-30" : "z-10"}`}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOn}
+                    aria-controls={`subs-${d.id}`}
+                    title={isOn ? `Hide ${d.name} specialties` : `Show ${d.name} specialties`}
+                    onFocus={(e) => {
+                      if (e.target.matches(":focus-visible")) setActive(i);
+                    }}
+                    onClick={() => handleClick(i)}
+                    className="flex w-full cursor-pointer select-none items-center gap-2.5 rounded-2xl border bg-white/3 px-3.5 py-2.5 text-left backdrop-blur-sm will-change-transform transition-[transform,box-shadow,border-color,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:[--hover-x:6px] hover:[--hover-scale:1.015] hover:[--glow-alpha:0.18] hover:border-crimson/70 active:[--press-x:-2px] active:[--press-scale:0.995] active:[--glow-alpha:0.12] sm:gap-3 sm:px-4 sm:py-3"
+                    style={{
+                      "--active-x": isOn ? "10px" : "0px",
+                      "--active-scale": isOn ? "1.015" : "1",
+                      transform:
+                        "translate3d(calc(var(--active-x, 0px) + var(--hover-x, 0px) + var(--press-x, 0px)), 0, 0) scale(calc(var(--active-scale, 1) * var(--hover-scale, 1) * var(--press-scale, 1)))",
+                      borderColor: isOn ? alpha(d.color, 0.72) : alpha(d.color, 0.3),
+                      backgroundColor: isOn ? alpha(d.color, 0.07) : "rgba(255,255,255,0.03)",
+                      boxShadow: `0 0 32px rgba(${rgb(d.color)}, var(--glow-alpha, ${isOn ? 0.3 : 0})), inset 0 0 18px rgba(${rgb(d.color)}, var(--inner-alpha, ${isOn ? 0.07 : 0}))`,
+                      outlineColor: d.color,
+                    }}
+                  >
+                    <span
+                      className="grid h-10 w-10 shrink-0 place-items-center rounded-full border font-display text-xs font-extrabold transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110 group-hover:rotate-3 sm:h-11 sm:w-11"
+                      style={{
+                        color: d.color,
+                        borderColor: alpha(d.color, 0.75),
+                        background: alpha(d.color, 0.12),
+                      }}
+                    >
+                      {d.code}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-steel">
+                        Branch 0{i + 1}
+                      </span>
+                      <span className="block truncate font-display text-base font-bold uppercase text-white sm:text-lg">
+                        {d.name}
+                      </span>
+                    </span>
+                    <span
+                      className="text-xs font-bold transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-125"
+                      style={{ color: d.color }}
+                      aria-hidden="true"
+                    >
+                      +{d.subs.length}
+                    </span>
+                  </button>
+
+                  {/* Sub-department tree — fanned beside a trunk on desktop,
+                      a single connected branch column on mobile */}
+                  <div
+                    id={`subs-${d.id}`}
+                    className={`sub-tree ${isOn ? "is-open" : ""}`}
+                    style={{ "--branch": d.color }}
+                    aria-hidden={!isOn}
+                  >
+                    <span className="sub-tree__stem" aria-hidden="true" />
+                    <span className="sub-tree__trunk" aria-hidden="true" />
+                    <ul className="sub-tree__list">
+                      {d.subs.map((s, j) => {
+                        const side = j % 2 === 0 ? "left" : "right";
+                        const solo = d.subs.length % 2 === 1 && j === d.subs.length - 1;
+                        return (
+                          <li
+                            key={s}
+                            className={`sub-tree__item is-${side}${solo ? " is-solo" : ""} cursor-default will-change-transform`}
+                            style={{
+                              "--enter-x": isOn ? "0px" : side === "right" ? "18px" : "-18px",
+                              "--enter-scale": isOn ? "1" : "0.96",
+                              transform:
+                                "translate3d(var(--enter-x), 0, 0) scale(var(--enter-scale))",
+                              transition: `transform .36s ${EASE}, opacity .24s ease`,
+                              transitionDelay: isOn ? `${45 + j * 38}ms` : "0ms",
+                              opacity: isOn ? 1 : 0,
+                            }}
+                          >
+                            <span className="sub-tree__link" aria-hidden="true" />
+                            <span
+                              className="sub-tree__pill"
+                              style={{
+                                borderColor: alpha(d.color, 0.6),
+                                boxShadow: `0 0 18px ${alpha(d.color, isOn ? 0.26 : 0)}`,
+                              }}
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
+                                style={{ background: d.color, boxShadow: `0 0 8px ${d.color}` }}
+                              />
+                              {s}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Terminal divergence — three pathways draw themselves as you scroll */}
+          <div
+            ref={splitRef}
+            className="timeline-split relative z-10 mt-16 lg:mt-40"
+            style={{ "--draw": "0" }}
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 360 200"
+              fill="none"
+              className="mx-auto block h-auto w-[min(82vw,360px)] overflow-visible"
+            >
+              <defs>
+                <linearGradient
+                  id="split-stroke"
+                  x1="180"
+                  y1="0"
+                  x2="180"
+                  y2="200"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0" stopColor="#ffffff" stopOpacity="0.9" />
+                  <stop offset="0.22" stopColor="#ef4444" />
+                  <stop offset="1" stopColor="#d71f2f" />
+                </linearGradient>
+              </defs>
+              {SPLIT_PATHS.map((d, i) => (
+                <path
+                  key={`split-glow-${i}`}
+                  d={d}
+                  stroke="#d71f2f"
+                  strokeOpacity="0.32"
+                  strokeWidth="9"
+                  strokeLinecap="round"
+                  pathLength="1"
+                  strokeDasharray="1"
+                  style={{ strokeDashoffset: "calc(1 - var(--draw))" }}
+                />
+              ))}
+              {SPLIT_PATHS.map((d, i) => (
+                <path
+                  key={`split-line-${i}`}
+                  d={d}
+                  stroke="url(#split-stroke)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  pathLength="1"
+                  strokeDasharray="1"
+                  style={{ strokeDashoffset: "calc(1 - var(--draw))" }}
+                />
+              ))}
+            </svg>
+          </div>
         </div>
       </div>
     </section>

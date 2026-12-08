@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
@@ -16,13 +15,4 @@ export default defineConfig({
   resolve: {
     alias: { "@": path.resolve(root, "src") },
   },
-=======
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import { fileURLToPath, URL } from 'node:url';
-
-export default defineConfig({
-  plugins: [react()],
-  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
->>>>>>> 2f807b57734063dc7dd9919114fb0de16584a9f6
 });
