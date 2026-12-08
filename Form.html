@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#04030a" />
+  <title>APEC — Nexus Intake</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,600;0,800;1,700;1,800&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+  
+    :root {
+      --font-display: "Exo 2", system-ui, sans-serif;
+      --font-body: "Rajdhani", system-ui, sans-serif;
+      --font-mono: "Share Tech Mono", ui-monospace, monospace;
+
+      --color-void: #04030a;
+      --color-apec: #d71f2f;
+      --color-crimson: #ef4444;
+      --color-steel: #9ca3af;
+      --color-white: #ffffff;
+    }
+
+    /* ---------- Keyframes (transform / opacity only) ---------- */
+    @keyframes spin-rotate {
+      from { transform: translate3d(-50%, -50%, 0) rotate(0deg); }
+      to   { transform: translate3d(-50%, -50%, 0) rotate(360deg); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; }
+      50%      { opacity: 0.9; }
+    }
+
+    @keyframes sweep {
+      0%   { transform: translate3d(-120%, 0, 0); }
+      100% { transform: translate3d(220%, 0, 0); }
+    }
+
+    /* ---------- Base ---------- */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 4.5rem;
+      background: var(--color-void);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2.5rem 1.25rem;
+      position: relative;
+      font-family: var(--font-body);
+      color: #ffffff;
+      /* same red floor-glow the site's Register section uses */
+      background:
+        radial-gradient(60% 80% at 50% 100%, rgba(215, 31, 47, 0.22), transparent 70%),
+        var(--color-void);
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: rgba(215, 31, 47, 0.5);
+      color: #ffffff;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-crimson);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Starfield: white / gray / crimson only ---------- */
+    .stars,
+    .stars-b {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .stars {
+      background-image:
+        radial-gradient(1.5px 1.5px at 8% 14%,  #ffffff, transparent),
+        radial-gradient(1px 1px at 17% 72%,     #d1d5db, transparent),
+        radial-gradient(1.5px 1.5px at 26% 38%, #ffffff, transparent),
+        radial-gradient(1px 1px at 34% 88%,     #9ca3af, transparent),
+        radial-gradient(1px 1px at 43% 22%,     #ef4444, transparent),
+        radial-gradient(1.5px 1.5px at 52% 62%, #ffffff, transparent),
+        radial-gradient(1px 1px at 61% 10%,     #d1d5db, transparent),
+        radial-gradient(1.5px 1.5px at 69% 46%, #ffffff, transparent),
+        radial-gradient(1px 1px at 77% 82%,     #9ca3af, transparent),
+        radial-gradient(1.5px 1.5px at 85% 28%, #ef4444, transparent),
+        radial-gradient(1px 1px at 92% 60%,     #ffffff, transparent),
+        radial-gradient(1.5px 1.5px at 96% 12%, #d1d5db, transparent);
+      opacity: 0.6;
+    }
+
+    .stars-b {
+      background-image:
+        radial-gradient(2px 2px at 12% 50%, #ffffff, transparent),
+        radial-gradient(2px 2px at 38% 12%, #d1d5db, transparent),
+        radial-gradient(2px 2px at 58% 80%, #ffffff, transparent),
+        radial-gradient(2px 2px at 74% 34%, #ef4444, transparent),
+        radial-gradient(2px 2px at 90% 90%, #ffffff, transparent);
+      animation: twinkle 4s ease-in-out infinite;
+    }
+
+    /* ---------- Rift frame: animated crimson border (site's .rift-frame) ---------- */
+    .rift-frame {
+      position: relative;
+      z-index: 1;
+      isolation: isolate;
+      overflow: hidden;
+      width: 100%;
+      max-width: 780px;
+      border-radius: 24px;
+      padding: 3px;
+      box-shadow:
+        0 0 36px rgba(215, 31, 47, 0.55),
+        0 0 90px rgba(239, 68, 68, 0.22);
+    }
+
+    .rift-frame::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 220%;
+      aspect-ratio: 1;
+      z-index: -1;
+      transform: translate3d(-50%, -50%, 0) rotate(0deg);
+      background: conic-gradient(
+        from 0deg,
+        #d71f2f,
+        #ef4444,
+        #ffffff,
+        #ef4444,
+        #d71f2f,
+        #04030a,
+        #d71f2f
+      );
+      animation: spin-rotate 7s linear infinite;
+      will-change: transform;
+    }
+
+    .rift-gap {
+      border-radius: 21px;
+      background: #04030a;
+      padding: 8px;
+      box-shadow: inset 0 0 28px 6px #04030a;
+    }
+
+    /* The <form> itself is the inner panel */
+    form.rift-inner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 2.75rem 3rem 2.5rem;
+      background:
+        radial-gradient(90% 70% at 100% 0%, rgba(215, 31, 47, 0.26), transparent 60%),
+        radial-gradient(70% 60% at 0% 100%, rgba(239, 68, 68, 0.16), transparent 60%),
+        #04030a;
+    }
+
+    /* Light sweep across the panel */
+    form.rift-inner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        100deg,
+        transparent 35%,
+        rgba(255, 255, 255, 0.08) 50%,
+        transparent 65%
+      );
+      animation: sweep 6s ease-in-out infinite;
+    }
+
+    /* Keep layout crisp: ignore the manual <br> spacing */
+    form br {
+      display: none;
+    }
+
+    /* ---------- Labels (mono kicker style) ---------- */
+    label {
+      display: block;
+      margin-top: 1.15rem;
+      margin-bottom: 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    form > label:first-of-type {
+      margin-top: 0;
+    }
+
+    /* ---------- Inputs & selects ---------- */
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    select {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      background: rgba(4, 3, 10, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      color: #ffffff;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 1.05rem;
+      letter-spacing: 0.03em;
+      outline: none;
+      transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.35);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    input:hover,
+    select:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--color-crimson);
+      background: rgba(10, 4, 8, 0.95);
+      box-shadow:
+        0 0 0 2px rgba(215, 31, 47, 0.3),
+        0 0 18px rgba(215, 31, 47, 0.35);
+    }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 40px;
+      cursor: pointer;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--color-crimson) 50%),
+        linear-gradient(135deg, var(--color-crimson) 50%, transparent 50%);
+      background-position:
+        calc(100% - 18px) calc(50% - 3px),
+        calc(100% - 12px) calc(50% - 3px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+    }
+
+    select option {
+      background-color: #04030a;
+      color: #ffffff;
+    }
+
+    /* ---------- Validation ---------- */
+    .error-message {
+      display: none;
+      margin-top: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      color: var(--color-crimson);
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .input-error {
+      border-color: var(--color-crimson) !important;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.35) !important;
+    }
+
+    /* ---------- Submit button (site's primary CTA style) ---------- */
+    .submit-btn {
+      margin-top: 1.65rem;
+      width: 100%;
+      padding: 14px 24px;
+      background: var(--color-apec);
+      color: #ffffff;
+      border: 0;
+      border-radius: 2px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-style: italic;
+      font-size: 1.05rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(215, 31, 47, 0.65);
+      transition:
+        transform 0.2s cubic-bezier(0.2, 0.9, 0.25, 1),
+        box-shadow 0.2s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 0 46px rgba(239, 68, 68, 0.95);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    @media (max-width: 600px) {
+      form.rift-inner {
+        padding: 1.75rem 1.35rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+
+
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="stars-b" aria-hidden="true"></div>
+
+  <div class="rift-frame">
+    <div class="rift-gap">
+      <form class="rift-inner">
+
+  <label onblur="checkName()"  >Name</label>
+  <br>
+  <input type="text" id="name">
+  <div id="errorMsgName" class="error-message">Please enter your name!</div>
+  <br>
+
+  <label  onblur="checkEmail()" >Email</label>
+  <br>
+  <input type="email" id="email">
+  <div id="errorMsgEmail" class="error-message">Please enter your Email!</div>
+  <label>Phone</label>
+  <br>
+  <input type="tel" onblur="checkInput()" id="phone_number" placeholder="01234567890">
+  <div id="errorMsg" class="error-message">Please enter valid phone number!</div>
+  <br>
+
+  <label>university</label>
+  <br>
+  <select id="university" onchange="checkSelection('university')" name="university">
+     <option value="empty"> </option>
+    <option>Ainshams University</option>
+    <option>Helwan University </option>
+    <option>Cairo University</option>
+    <option>Nile University</option>
+    <option>Suez University</option>
+    <option>Al Azhar University</option>
+    <option>other</option>
+  </select>
+  <div id="errorMsg2" class="error-message">Please select an option</div>
+  <br>
+  <label>Faculty</label>
+  <br>
+  <select id = "Faculty" onchange="checkSelection('Faculty')" name="Faculty">
+     <option value="empty"> </option>
+    <option>Faculty of Engineering</option>
+    <option>Faculty of Business</option>
+    <option>Faculty of Sciences</option>
+    <option>other</option>
+  </select>
+   <div id="errorMsg3"  class="error-message">Please select an option</div>
+  <br>
+  <label>Major</label>
+  <br>
+   <select id="Major" onchange="checkSelection('Major')"name="Major">
+    <option value="empty">  </option>
+    <option>Architecture</option>
+    <option>Civil</option>
+    <option>Computer</option>
+    <option>Communication</option>
+    <option>Electical Power</option>
+    <option>Energy</option>
+    <option>Mechatronics</option>
+    <option>Mechanical Power</option>
+  </select>
+  <div id="errorMsg4" class="error-message">Please select an option</div>
+  <div>
+  <label for="Year">Year:</label>
+  <br>
+  <select id="Year" onchange="checkSelection('Year')" name="Year">
+     <option value="empty"> </option>
+    <option>Freshmen</option>
+    <option>Sophomore</option>
+    <option>Junior</option>
+    <option>Senior1</option>
+    <option>Senior2</option>
+  </select>
+  <div id="errorMsg5" class="error-message">Please select an option</div>
+
+  <br>
+    <label>First preference</label>
+  <br>
+  <select id = "1st pref" >
+     <option value="empty"> </option>
+  </select> 
+  
+  <br>
+    <label>Second preference</label>
+  <br>
+  <select id = "2nd pref">
+     <option value="empty"> </option>
+  </select>
+  
+  <br>
+    <label>Third preference</label>
+  <br>
+  <select id = "3rd pref">
+     <option value="empty"> </option>
+  </select>
+  </div>
+  
+   <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center;">
+  <button type="button" onclick="validateForm()" class="submit-btn">Submit</button>
+  
+</div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    
+    function checkInput()
+    {
+      let text= document.getElementById("phone_number").value.trim();
+      let errorMsg=document.getElementById("errorMsg");
+      if(text.length!=11)
+      {
+        errorMsg.classList.add("show");
+      }
+       else {
+     
+      errorMsg.classList.remove("show");
+    }
+    }
+    function checkSelection(ID)
+    {
+      let slc = document.getElementById(ID);
+      selectedtext = slc.value;
+      let errorMsg2=" ";
+      switch(ID){
+        case "university":
+        errorMsg2=document.getElementById("errorMsg2");
+        break;
+        case "Faculty":
+        errorMsg2=document.getElementById("errorMsg3");
+        break;
+        case "Major":
+        errorMsg2=document.getElementById("errorMsg4");
+        break;
+        case "Year":
+        errorMsg2=document.getElementById("errorMsg5");
+        break;
+      }
+     
+      if(selectedtext == "empty")
+      {
+         errorMsg2.classList.add("show");
+      }
+      else
+      {
+        errorMsg2.classList.remove("show");
+      }
+    }
+    function checkEmail(){
+      let text= document.getElementById("email").value.trim();
+      let errorMsg=document.getElementById("errorMsgEmail");
+      if(text.length==0)
+      {
+        errorMsg.classList.add("show");
+      }
+       else {
+     
+      errorMsg.classList.remove("show");
+    }
+  }
+    function checkName(){
+      let text= document.getElementById("name").value.trim();
+      let errorMsg=document.getElementById("errorMsgName");
+      if(text.length==0)
+      {
+        errorMsg.classList.add("show");
+      }
+       else {
+     
+      errorMsg.classList.remove("show");
+    }
+  }
+  
+    function validateForm() {
+      checkInput();
+      checkSelection("university");
+      checkSelection("Faculty");
+      checkSelection("Major");
+      checkSelection("Year");
+      checkEmail();
+      checkName();
+    }
+
+    
+  </script>
+</body>
+</html>
