@@ -7,6 +7,7 @@ const links = [
   { to: '/nexus', label: 'Timeline' },
   { to: '/choose', label: 'Choose' },
   { to: '/multiverse', label: 'Multiverse' },
+  { to: '/slots', label: 'Slots' },
   { to: '/results', label: 'Results' },
 ];
 

@@ -7,7 +7,7 @@
 .nav__link { min-height: 44px; display: inline-flex; align-items: center; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--c-text-muted); }
 .nav__link:hover, .nav__link.is-active { color: var(--c-red-300); }
 .nav__toggle { display: none; min-height: 44px; padding: 0 var(--s-4); background: none; color: var(--c-text); border: 1px solid var(--c-red-500); font: inherit; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
-@media (max-width: 860px) {
+@media (max-width: 1040px) {
   .nav__toggle { display: inline-block; }
   .nav__menu { display: none; position: absolute; left: 0; right: 0; top: var(--nav-h); flex-direction: column; align-items: stretch; gap: var(--s-3); padding: var(--s-5); background: var(--c-bg); border-bottom: 1px solid var(--c-red-700); }
   .nav__menu.is-open { display: flex; }
