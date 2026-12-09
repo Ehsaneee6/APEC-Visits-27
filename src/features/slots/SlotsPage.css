@@ -199,10 +199,10 @@ background: var(--c-red-900);
 
 .slots-branch.is-selected,
 .slots-time.is-selected {
-border-color: var(--c-gold);
+border-color: var(--c-red-400);
 box-shadow:
-inset 0 0 0 1px var(--c-gold),
-var(--glow-gold);
+inset 0 0 0 1px var(--c-red-400),
+var(--glow-red);
 }
 
 .slots-branch:disabled,
@@ -234,7 +234,7 @@ flex: none;
 }
 
 .slots-branch.is-selected .slots-radio {
-border: var(--s-1) solid var(--c-gold);
+border: var(--s-1) solid var(--c-red-400);
 background: var(--c-panel);
 }
 
@@ -261,8 +261,8 @@ color: var(--c-red-300);
 }
 
 .slots-branch.is-selected .slots-branch-letter {
-color: var(--c-gold);
-border-color: var(--c-gold);
+color: var(--c-red-300);
+border-color: var(--c-red-400);
 }
 
 .slots-branch-foot {
@@ -272,7 +272,7 @@ padding-top: var(--s-2);
 
 .slots-branch.is-selected .slots-branch-foot span,
 .slots-time.is-selected .slots-time-bottom span:last-child {
-color: var(--c-gold);
+color: var(--c-red-300);
 }
 
 /* Time Slots */
