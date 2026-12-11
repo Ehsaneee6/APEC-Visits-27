@@ -1,37 +1,73 @@
-# APEC Site
+# APEC Visits — Registration Home Page
 
-Mecha / Nexus themed website. React + Vite + React Router + Framer Motion.
+Responsive React + Vite + Tailwind v4 landing page for the APEC Visits registration home page.
 
-## Run it
+## Run locally
+
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm run lint
-npm run build
+npm run dev
 ```
 
-## Structure
+Open the URL Vite prints (usually <http://localhost:5173>).
+
+```bash
+npm run build     # emits dist/index.html plus the logos/ folder
+npm run preview   # preview that build
 ```
+
+## Page sections
+
+1. **Hero** — a red four-blade APEC pinwheel floats on a dark starry void. Hover it to rotate it;
+   scroll down to split it into the glowing red timeline backbone.
+2. **Timeline** — the red energy line wraps the active **APEC Visits** node and branches into four
+   dotted paths: Electrical, Mechanical, Civil and Architecture. Hover, tap or keyboard-focus a
+   branch to reveal its sub-departments.
+3. **Register CTA** — a red rift-framed registration block.
+4. **FAQ** — short field-visit notes.
+5. **Footer** — APEC wordmark, partner logos and contact handles.
+
+Removed from the page: "Why this edition?", the visit journey, destinations, the IT prototype lab,
+all non-Visits timeline branches, the colliding Academic/Workfield worlds and all non-APEC colors.
+
+## Brand palette
+
+Only these colors are used in the UI:
+
+- APEC Red `#d71f2f`
+- Glowing Crimson `#ef4444`
+- Deep Void Black `#04030a`
+- Crisp White `#ffffff`
+- Metallic grays (`#9ca3af`, `#d1d5db`) for secondary text and stars
+
+## File map
+
+```
+index.html                     fonts, meta, red pinwheel favicon, mount point
+vite.config.js                 React + Tailwind + single-file build
+public/logos/                  partner logos supplied by the APEC team
 src/
-  styles/        tokens.css (colors, fonts, spacing) and global.css      -> Member 1
+  main.jsx                     React entry
+  App.jsx                      section order
+  data.js                      disciplines, FAQs, partners, REGISTRATION_URL
+  index.css                    palette tokens, keyframes, rift/energy-line styles
   components/
-    ui/          Button, Card, CrtPanel, Placeholder                     -> Member 1
-    layout/      Layout, Navbar, Footer, Backdrop                        -> Member 1
-  features/
-    landing/     HomePage                                                -> Member 2
-    results/     ResultsPage                                             -> Member 2
-    nexus/       NexusPage, ChoosePage, MultiversePage                   -> Member 3
-    forms/       ApplyPage                                               -> Member 4
-    admin/       AdminPage                                               -> Member 4
-  lib/           API / Supabase client (Phase 2)                         -> Member 4
+    Navbar.jsx                 responsive nav + mobile menu
+    Hero.jsx                   pinwheel split, scroll trigger, energy line
+    MultiverseTimeline.jsx     red timeline, active node, dotted branches + reveals
+    RegisterCTA.jsx            registration call-to-action
+    Faq.jsx                    field notes accordion
+    Footer.jsx                 logo, partner images, contact
+    Logo.jsx                   SVG pinwheel + wordmark
+    Reveal.jsx                 IntersectionObserver reveal helper
 ```
-Routes live in `src/App.jsx`. Import with the `@/` alias, e.g. `@/components/ui/Button`.
 
-## Rules
-1. Never push to `main`. Branch as `feat/<area>-<thing>` (e.g. `feat/nexus-terminal`) and open a pull request.
-2. One owner per folder (see `.github/CODEOWNERS`). Need a change in someone else's folder? Ask them.
-3. Shared components and tokens are Member 1's. Request changes in an issue.
-4. No hard-coded colors, fonts or spacing. Use the `var(--token)` values in `tokens.css`.
-5. Every interactive element is keyboard reachable, with a visible focus ring. Respect `prefers-reduced-motion`.
-6. Build with mock data until the backend is ready.
-7. Check at phone width (390px) before you ask for review.
+## Editing notes
+
+- Set `REGISTRATION_URL` in `src/data.js` to the real form URL before going live.
+- The rift colors and energy line live in `src/index.css` under `.rift-frame`, `.rift-inner` and
+  `.energy-line`. Branch accents come from `DISCIPLINES[].color` in `src/data.js`.
+- Partner logo files are in `public/logos/`. Only Alumil and Siemens are shown in the footer strip;
+  replace the files there to update them.
+- Animations use transform/opacity only, scroll listeners are passive and rAF-throttled, and
+  `prefers-reduced-motion` is respected.
