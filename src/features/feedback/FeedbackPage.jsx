@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import './FeedbackPage.css';
 
-
 const LOGO = `${import.meta.env.BASE_URL}logos/apec-logo.png`;
-
 const APEC_URL = 'https://apeceg.com';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
 const CONTACTS = [
   { label: '@apeceg', url: 'https://www.instagram.com/apeceg' },
@@ -15,16 +14,106 @@ const CONTACTS = [
 const SCALE = ['Excellent', 'Very Good', 'Good', 'Fair', 'Weak'];
 const YES_NO = ['Yes', 'No'];
 
-const TEAMS = [
-  { team: 'PR', members: [] },
-  { team: 'PM', members: [] },
-  { team: 'IT', members: [] },
-  { team: 'MM', members: [] },
-  { team: 'LR', members: [] },
-  { team: 'FR', members: [] },
-];
+const MEMBERS_BY_TEAM = {
+  BD: [
+    'Omar Elserafi',
+    'Youssef Khairat',
+    'Rofida Mohamed Salah',
+  ],
+  FR: [
+    'Mariam Tamer Shafiek',
+    'Mohamed Awad Shawki',
+    'Anas Ayman Helmy',
+    'Jana Ahmed Mohamed Elsayed Mohamed Ali',
+    'Mohamed Yehia Shakoura',
+    'Mohamed Moataz',
+    'Ammar Ramdan Ragab',
+    'Belal Mohamed',
+    'Ahmed Ayman Zahran',
+    'Zyad Mohamed Mostafa Mohamed',
+    'Faris Elsayed Said',
+    'Youssef Emil',
+    'Doaa Ayman Mohamed Morgan',
+    'Julie Maged',
+  ],
+  PM: [
+    'Nadine Nader',
+    'Noura Muhammed Ezzat Muhammed',
+    'Abdullah Mohamed Abdulmonem',
+    'Amr Emad',
+    'Youssef Mostafa Hamada',
+    'Andrew Ashraf Kamal Sadek',
+    'Kirollos Adel',
+    'Ahmed Waleed Saeed Fahmy',
+    'Milania Milad',
+    'Virginia Joseph Galal',
+  ],
+  LP: [
+    'Seif Ehab Elsayed Mohamed',
+    'Sondos Mohamed Ali',
+    'Yehia Tarek Abd EL-Fatah EL-Said',
+    'John Ramzy Atya',
+    'Ahmed Mostafa Saber',
+    'Khaled Ahmed Fouad',
+    'Ahmed Ehab Sayed Abdelmontaser',
+    'Youhanna sameh adly asaad',
+    'Mai Mohamed Sayed',
+    'Ahmed deyaa saleh',
+  ],
+  IT: [
+    'Ehsan EzzEldin Hossni',
+    'Anas Hany',
+    'Moaz Hassan Hamdy',
+    'Hoda Hamdi Abdeen',
+    'Hadi Mohamed Farouq Zeid',
+    'Kareem Ahmed Talat Elbayoumy',
+    'Zeyad Mohammed Basyouni Khattab Hamed',
+    'George shenoda asaad',
+    'Abdelrahman Ahmed Samir',
+    'Amira Yehia Helmy Mohammed',
+  ],
+  HR: [
+    'Kerolos Tarek Waheb Mina',
+    'Merehan Ashraf Marie',
+    'Jony david bahgat botros',
+    'Amr Abd El Gawad Fathi',
+    'Malak Waleed Moustafa Rashad Elhamady',
+    'Esraa Ali Mohamed',
+    'Mohab Essam Shawky',
+    'Mawada Rabie Mostafa Ibrahim Mohammed Ruziek',
+    'Haneen Waleed Mohamed Shalaby',
+    'Rodina Youssef',
+    'maram ahmed sallam',
+    'Mostafa Halim',
+  ],
+  MM: [
+    'Dalia Hussien',
+    'Diaa El-Din Tarek El-Bayoumy',
+    'Mohamed Ezzat Atia',
+    'Heba Hassan badawy Hassan',
+    'Mohamed Hatem Mohamed',
+    'Alaa kassem allam',
+    'Noha Ahmed Ali',
+    'Yousef Tamer',
+    'Nour ali mohamed',
+  ],
+  PR: [
+    'Sara Amr Mohamed',
+    'Ammar Ahmed Mostafa',
+    'Verina Erian Ayad sedhom',
+    'Fatma Samer Afify',
+    'Adam Amr Ahmed Mohamed',
+    'Youssef Samir Saad',
+    'Ali Ahmed Doha',
+    'Rawan Ahmed',
+    'Zeyad Amr Nazih',
+  ],
+};
+
+const TEAMS = Object.keys(MEMBERS_BY_TEAM);
 
 const EMPTY = {
+  team: '',
   member: '',
   communication: '',
   information: '',
@@ -32,9 +121,11 @@ const EMPTY = {
   flyer: '',
   satisfied: '',
   design: '',
+  location: '',
   comments: '',
 };
-const REQUIRED = ['member', 'communication', 'information', 'friendly', 'flyer', 'satisfied', 'design'];
+
+const REQUIRED = ['team', 'member', 'communication', 'information', 'friendly', 'flyer', 'satisfied', 'design'];
 const PICK = 'Pick one to continue.';
 
 function Section({ n, title, hint, err, children }) {
@@ -81,13 +172,15 @@ function Scale({ field, label, value, onPick }) {
 export default function FeedbackPage() {
   const [answers, setAnswers] = useState(EMPTY);
   const [tried, setTried] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [sent, setSent] = useState(false);
   const thanksRef = useRef(null);
 
+  const availableMembers = answers.team ? MEMBERS_BY_TEAM[answers.team] || [] : [];
   const missing = REQUIRED.filter((key) => !answers[key]);
   const missingCount = missing.length;
 
-  
   const pick = (key, value) => {
     setAnswers((prev) => ({ ...prev, [key]: prev[key] === value ? '' : value }));
   };
@@ -96,15 +189,58 @@ export default function FeedbackPage() {
     setAnswers((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSend = () => {
+  const handleTeamChange = (nextTeam) => {
+    setAnswers((prev) => ({
+      ...prev,
+      team: nextTeam,
+      member: '',
+    }));
+  };
+
+  const handleSend = async () => {
     setTried(true);
-    if (missingCount === 0) {
-    
+    setSubmitError('');
+
+    if (missingCount > 0 || sending) {
+      return;
+    }
+
+    const payload = {
+      name: answers.member,
+      ushering: answers.communication,
+      information: answers.information,
+      friendly: answers.friendly,
+      flyer: answers.flyer,
+      satisfied: answers.satisfied,
+      design: answers.design,
+      location: answers.location,
+      comments: answers.comments,
+    };
+
+    try {
+      setSending(true);
+      const response = await fetch(`${API_BASE_URL}/api/feedback`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(data?.message || `Request failed with status ${response.status}`);
+      }
+
       setSent(true);
+    } catch (error) {
+      setSubmitError(error.message || 'Could not send feedback. Please try again.');
+    } finally {
+      setSending(false);
     }
   };
 
- 
   useEffect(() => {
     if (sent && thanksRef.current) {
       thanksRef.current.scrollIntoView({ block: 'center' });
@@ -115,6 +251,7 @@ export default function FeedbackPage() {
   const err = (key, msg) => (tried && !answers[key] ? msg : '');
 
   const summaryRows = [
+    ['Team', answers.team],
     ['Ushering member', answers.member],
     ['Communication skills', answers.communication],
     ['Information explained clearly', answers.information],
@@ -122,6 +259,7 @@ export default function FeedbackPage() {
     ["Flyer's content", answers.flyer],
     ['Satisfied with registration', answers.satisfied],
     ['Overall design', answers.design],
+    ['Location', answers.location],
     ['Other comments', answers.comments],
   ].filter((row) => row[1]);
 
@@ -161,7 +299,7 @@ export default function FeedbackPage() {
 
           <div className="fb-frame-bar">
             <span>
-              <b aria-hidden="true">//</b> {sent ? 'RESPONSE PREVIEW' : 'USHERING REPORT'}
+              <b aria-hidden="true">//</b> {sent ? 'RESPONSE SUBMITTED' : 'USHERING REPORT'}
             </span>
           </div>
 
@@ -172,13 +310,9 @@ export default function FeedbackPage() {
                   <path d="M5 12.5l4.5 4.5L19 7.5" />
                 </svg>
               </div>
-              <p className="fb-kicker">PREVIEW COMPLETE</p>
+              <p className="fb-kicker">SUBMISSION COMPLETE</p>
               <h2>Thank you.</h2>
-              <p>
-                This is how the confirmation will look.
-                <br />
-                This prototype has not sent or saved your answers.
-              </p>
+              <p>Your feedback has been recorded.</p>
               <div className="fb-summary">
                 {summaryRows.map((row) => (
                   <div key={row[0]}>
@@ -187,32 +321,63 @@ export default function FeedbackPage() {
                   </div>
                 ))}
               </div>
-              <button type="button" className="fb-btn fb-btn-ghost" onClick={() => setSent(false)}>
-                EDIT RESPONSE <span aria-hidden="true">↗</span>
+              <button
+                type="button"
+                className="fb-btn fb-btn-ghost"
+                onClick={() => {
+                  setAnswers(EMPTY);
+                  setTried(false);
+                  setSubmitError('');
+                  setSent(false);
+                }}
+              >
+                SEND ANOTHER RESPONSE <span aria-hidden="true">↗</span>
               </button>
             </section>
           ) : (
             <>
-              <Section n="01" title="Ushering member name" hint="Pick your name from the list." err={err('member', 'Choose a member to continue.')}>
+              <Section
+                n="01"
+                title="Team & Ushering member name"
+                hint="Pick your team first, then choose your name from that team."
+                err={err('team', 'Choose a team first.') || err('member', 'Choose a member to continue.')}
+              >
+                <div className="fb-select-wrap" style={{ marginBottom: '12px' }}>
+                  <select
+                    className="fb-select"
+                    id="team"
+                    aria-label="Team"
+                    value={answers.team}
+                    onChange={(e) => handleTeamChange(e.target.value)}
+                  >
+                    <option value="" disabled hidden>
+                      Choose a team
+                    </option>
+                    {TEAMS.map((team) => (
+                      <option key={team} value={team}>
+                        {team}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="fb-select-caret" aria-hidden="true" />
+                </div>
+
                 <div className="fb-select-wrap">
                   <select
                     className="fb-select"
                     id="member"
                     aria-label="Ushering member name"
                     value={answers.member}
+                    disabled={!answers.team}
                     onChange={(e) => setField('member', e.target.value)}
                   >
                     <option value="" disabled hidden>
-                      Choose a member
+                      {answers.team ? `Choose a member from ${answers.team}` : 'Select a team first'}
                     </option>
-                    {TEAMS.map((t) => (
-                      <optgroup key={t.team} label={t.team}>
-                        {t.members.map((m) => (
-                          <option key={m} value={m}>
-                            {m}
-                          </option>
-                        ))}
-                      </optgroup>
+                    {availableMembers.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
                     ))}
                   </select>
                   <span className="fb-select-caret" aria-hidden="true" />
@@ -273,8 +438,8 @@ export default function FeedbackPage() {
                   <p>Ready when you are.</p>
                   <span>{missingCount ? `${missingCount} of ${REQUIRED.length} answers still needed.` : 'All answers are in.'}</span>
                 </div>
-                <button type="button" className="fb-btn" onClick={handleSend}>
-                  SEND FEEDBACK <span aria-hidden="true">↗</span>
+                <button type="button" className="fb-btn" onClick={handleSend} disabled={sending}>
+                  {sending ? 'SENDING...' : 'SEND FEEDBACK'} <span aria-hidden="true">↗</span>
                 </button>
               </div>
 
@@ -284,6 +449,11 @@ export default function FeedbackPage() {
                 </p>
               ) : null}
 
+              {submitError ? (
+                <p className="fb-submit-error" role="alert">
+                  {submitError}
+                </p>
+              ) : null}
             </>
           )}
 
