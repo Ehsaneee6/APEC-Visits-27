@@ -25,11 +25,10 @@ export function Pinwheel({ className = "h-9 w-9", id = "pw" }) {
 
 export default function Logo() {
   return (
-    <span className="group/logo inline-flex items-center">
+    <span className="apec-logo">
       <img
         src="/logos/apec-logo.png"
         alt="APEC — In charge of change"
-        className="h-9 w-auto origin-center drop-shadow-[0_0_10px_rgba(215,31,47,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform group-hover/logo:scale-[1.04] sm:h-10"
       />
     </span>
   );
