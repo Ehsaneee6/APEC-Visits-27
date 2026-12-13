@@ -1,0 +1,480 @@
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; }
+  50%      { opacity: 0.9; }
+}
+
+@keyframes pulseCore {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 24px rgba(215, 31, 47, 0.55);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 38px rgba(239, 68, 68, 0.95);
+  }
+}
+
+.apply-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6.5rem 1.25rem 4.5rem;
+  font-family: "Rajdhani", system-ui, sans-serif;
+  color: #ffffff;
+  background:
+    radial-gradient(55% 40% at 50% 15%, rgba(122, 18, 42, 0.18), transparent 72%),
+    radial-gradient(60% 80% at 50% 100%, rgba(90, 14, 33, 0.2), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 4px),
+    #04030a;
+  overflow-x: clip;
+}
+
+.apply-page .apply-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.65rem;
+  width: 100%;
+  max-width: 780px;
+}
+
+.apply-page .apply-heading {
+  text-align: center;
+}
+
+.apply-page .apply-heading-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+  color: #ff476a;
+  font-family: "Share Tech Mono", ui-monospace, monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+.apply-page .apply-heading-kicker::before,
+.apply-page .apply-heading-kicker::after {
+  content: "";
+  width: 1.75rem;
+  height: 1px;
+  background: #ff476a;
+  box-shadow: 0 0 8px rgba(255, 71, 106, 0.6);
+}
+
+.apply-page .apply-heading-title {
+  margin: 0;
+  color: #ffffff;
+  font-family: "Exo 2", system-ui, sans-serif;
+  font-size: clamp(2.2rem, 5.5vw, 3.65rem);
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.03;
+  text-transform: none;
+}
+
+.apply-page .apply-heading-title span {
+  display: block;
+  color: #ff365a;
+  text-shadow: 0 0 22px rgba(255, 54, 90, 0.24);
+}
+
+.apply-page .apply-heading-subtitle {
+  margin-top: 0.85rem;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.apply-page .stars,
+.apply-page .stars-b {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.apply-page .stars {
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 14%,  #ffffff, transparent),
+    radial-gradient(1px 1px at 17% 72%,     #d1d5db, transparent),
+    radial-gradient(1.5px 1.5px at 26% 38%, #ffffff, transparent),
+    radial-gradient(1px 1px at 34% 88%,     #9ca3af, transparent),
+    radial-gradient(1px 1px at 43% 22%,     #ef4444, transparent),
+    radial-gradient(1.5px 1.5px at 52% 62%, #ffffff, transparent),
+    radial-gradient(1px 1px at 61% 10%,     #d1d5db, transparent),
+    radial-gradient(1.5px 1.5px at 69% 46%, #ffffff, transparent),
+    radial-gradient(1px 1px at 77% 82%,     #9ca3af, transparent),
+    radial-gradient(1.5px 1.5px at 85% 28%, #ef4444, transparent),
+    radial-gradient(1px 1px at 92% 60%,     #ffffff, transparent),
+    radial-gradient(1.5px 1.5px at 96% 12%, #d1d5db, transparent);
+  opacity: 0.6;
+}
+
+.apply-page .stars-b {
+  background-image:
+    radial-gradient(2px 2px at 12% 50%, #ffffff, transparent),
+    radial-gradient(2px 2px at 38% 12%, #d1d5db, transparent),
+    radial-gradient(2px 2px at 58% 80%, #ffffff, transparent),
+    radial-gradient(2px 2px at 74% 34%, #ef4444, transparent),
+    radial-gradient(2px 2px at 90% 90%, #ffffff, transparent);
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+.apply-page .rift-frame {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  width: 100%;
+  max-width: 780px;
+  border: 1px solid rgba(255, 71, 105, 0.78);
+  border-radius: 3px;
+  padding: 1px;
+  background: linear-gradient(145deg, rgba(70, 18, 34, 0.8), rgba(9, 5, 9, 0.92));
+  box-shadow:
+    0 0 22px rgba(215, 31, 47, 0.18),
+    0 22px 70px rgba(0, 0, 0, 0.42);
+}
+
+.apply-page .rift-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(#ff476a, #ff476a) left top / 1px 18px no-repeat,
+    linear-gradient(#ff476a, #ff476a) left top / 18px 1px no-repeat,
+    linear-gradient(#ff476a, #ff476a) right top / 1px 18px no-repeat,
+    linear-gradient(#ff476a, #ff476a) right top / 18px 1px no-repeat,
+    linear-gradient(#ff476a, #ff476a) left bottom / 1px 18px no-repeat,
+    linear-gradient(#ff476a, #ff476a) left bottom / 18px 1px no-repeat,
+    linear-gradient(#ff476a, #ff476a) right bottom / 1px 18px no-repeat,
+    linear-gradient(#ff476a, #ff476a) right bottom / 18px 1px no-repeat;
+}
+
+.apply-page .rift-gap {
+  background: rgba(5, 4, 8, 0.54);
+  padding: 0;
+}
+
+.apply-page .rift-inner {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 2px;
+  padding: 2.75rem 3rem 2.5rem;
+  background:
+    radial-gradient(90% 65% at 0% 0%, rgba(106, 19, 42, 0.2), transparent 62%),
+    linear-gradient(135deg, rgba(28, 12, 20, 0.76), rgba(7, 5, 9, 0.82) 48%, rgba(15, 7, 12, 0.78));
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.035),
+    inset 0 0 36px rgba(157, 30, 58, 0.055);
+}
+
+.apply-page .rift-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.025) 46%,
+    transparent 72%
+  );
+}
+
+.apply-page label {
+  display: block;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.apply-page form > label:first-of-type {
+  margin-top: 0;
+}
+
+.apply-page input[type="text"],
+.apply-page input[type="email"],
+.apply-page input[type="tel"],
+.apply-page select {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  background: rgba(10, 7, 12, 0.58);
+  border: 1px solid rgba(255, 91, 123, 0.19);
+  border-radius: 2px;
+  color: #ffffff;
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    backdrop-filter 0.2s ease;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.apply-page input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+  font-family: "Share Tech Mono", ui-monospace, monospace;
+  font-size: 0.85rem;
+}
+
+.apply-page input:hover,
+.apply-page select:hover:not(:disabled) {
+  border-color: rgba(255, 91, 123, 0.52);
+  background-color: rgba(24, 10, 17, 0.7);
+}
+
+.apply-page input:focus,
+.apply-page select:focus {
+  border-color: #ff476a;
+  background: rgba(27, 9, 17, 0.82);
+  box-shadow:
+    0 0 0 1px rgba(255, 71, 106, 0.28),
+    0 0 16px rgba(215, 31, 47, 0.22);
+}
+
+.apply-page select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #ef4444 50%),
+    linear-gradient(135deg, #ef4444 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% - 3px),
+    calc(100% - 12px) calc(50% - 3px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+}
+
+.apply-page select:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.apply-page select option {
+  background-color: #04030a;
+  color: #ffffff;
+}
+
+.apply-page select option:disabled {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.apply-page .track-hint {
+  margin: 1.25rem 0 0.25rem;
+  padding: 0.55rem 0.85rem;
+  border-left: 2px solid #ef4444;
+  background: rgba(215, 31, 47, 0.12);
+  font-family: "Share Tech Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: #ef4444;
+}
+
+.apply-page .error-message {
+  display: none;
+  margin-top: 0.4rem;
+  font-family: "Share Tech Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: #ef4444;
+}
+
+.apply-page .error-message.show {
+  display: block;
+}
+
+.apply-page .input-error {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.35) !important;
+}
+
+.apply-page .submit-btn {
+  margin-top: 1.65rem;
+  width: 100%;
+  padding: 14px 24px;
+  background: #d71f2f;
+  color: #ffffff;
+  border: 0;
+  border-radius: 2px;
+  font-family: "Exo 2", system-ui, sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0 30px rgba(215, 31, 47, 0.65);
+  transition:
+    transform 0.2s cubic-bezier(0.2, 0.9, 0.25, 1),
+    box-shadow 0.2s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.apply-page .submit-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 46px rgba(239, 68, 68, 0.95);
+}
+
+.apply-page .submit-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ---------- Stay Tuned Confirmation Screen ---------- */
+.apply-page .stay-tuned-box {
+  padding: 3.25rem 2rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.apply-page .stone-pulse {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.35), transparent 70%);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  box-shadow: 0 0 28px rgba(215, 31, 47, 0.65);
+  margin-bottom: 0.4rem;
+  animation: pulseCore 2.2s ease-in-out infinite;
+}
+
+.apply-page .stone-pulse span {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 16px #ef4444, 0 0 32px #d71f2f;
+}
+
+.apply-page .stay-tuned-tag {
+  margin: 0;
+  font-family: "Share Tech Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.24em;
+  color: #ef4444;
+  text-transform: uppercase;
+}
+
+.apply-page .stay-tuned-title {
+  margin: 0;
+  font-family: "Exo 2", system-ui, sans-serif;
+  font-size: clamp(1.85rem, 4vw, 2.65rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.apply-page .stay-tuned-title span {
+  display: block;
+  color: #ef4444;
+  text-shadow: 0 0 22px rgba(215, 31, 47, 0.65);
+}
+
+.apply-page .stay-tuned-desc {
+  margin: 0;
+  max-width: 440px;
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 1.08rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.apply-page .stay-tuned-actions {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.apply-page .btn-back-nexus {
+  padding: 0.75rem 1.6rem;
+  border-radius: 4px;
+  font-family: "Exo 2", system-ui, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background: #d71f2f;
+  border: 1px solid #ef4444;
+  color: #ffffff;
+  box-shadow: 0 0 20px rgba(215, 31, 47, 0.5);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.apply-page .btn-back-nexus:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(239, 68, 68, 0.85);
+}
+
+.apply-page .btn-replay-sound {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.apply-page .btn-replay-sound:hover {
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.6);
+  background: rgba(215, 31, 47, 0.14);
+  transform: scale(1.08);
+}
+
+.apply-page .btn-replay-sound:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 600px) {
+  .apply-page .apply-heading-title {
+    font-size: clamp(2rem, 9vw, 3rem);
+  }
+
+  .apply-page .rift-inner {
+    padding: 1.75rem 1.35rem;
+  }
+}

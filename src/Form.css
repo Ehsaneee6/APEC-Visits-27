@@ -1,0 +1,241 @@
+.nexus-form-page {
+  min-height: calc(100vh - var(--nav-h));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-7) var(--s-5);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 80% at 50% 100%, rgba(215, 31, 47, 0.22), transparent 70%);
+}
+
+.nexus-form-page .stars,
+.nexus-form-page .stars-b {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.nexus-form-page .stars {
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 14%, #ffffff, transparent),
+    radial-gradient(1px 1px at 17% 72%, #d1d5db, transparent),
+    radial-gradient(1.5px 1.5px at 26% 38%, #ffffff, transparent),
+    radial-gradient(1px 1px at 34% 88%, #9ca3af, transparent),
+    radial-gradient(1px 1px at 43% 22%, var(--c-red-400), transparent),
+    radial-gradient(1.5px 1.5px at 52% 62%, #ffffff, transparent),
+    radial-gradient(1px 1px at 61% 10%, #d1d5db, transparent),
+    radial-gradient(1.5px 1.5px at 69% 46%, #ffffff, transparent),
+    radial-gradient(1px 1px at 77% 82%, #9ca3af, transparent),
+    radial-gradient(1.5px 1.5px at 85% 28%, var(--c-red-400), transparent),
+    radial-gradient(1px 1px at 92% 60%, #ffffff, transparent),
+    radial-gradient(1.5px 1.5px at 96% 12%, #d1d5db, transparent);
+  opacity: 0.6;
+}
+
+.nexus-form-page .stars-b {
+  background-image:
+    radial-gradient(2px 2px at 12% 50%, #ffffff, transparent),
+    radial-gradient(2px 2px at 38% 12%, #d1d5db, transparent),
+    radial-gradient(2px 2px at 58% 80%, #ffffff, transparent),
+    radial-gradient(2px 2px at 74% 34%, var(--c-red-400), transparent),
+    radial-gradient(2px 2px at 90% 90%, #ffffff, transparent);
+  animation: nexus-twinkle 4s ease-in-out infinite;
+}
+
+.nexus-form-page .rift-frame {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  max-width: 780px;
+  border-radius: var(--r-lg);
+  padding: 3px;
+  box-shadow: 0 0 36px rgba(215, 31, 47, 0.55), 0 0 90px rgba(239, 68, 68, 0.22);
+}
+
+.nexus-form-page .rift-frame::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220%;
+  aspect-ratio: 1;
+  z-index: -1;
+  background: conic-gradient(from 0deg, var(--c-red-500), var(--c-red-400), #ffffff, var(--c-red-400), var(--c-red-500), var(--c-bg), var(--c-red-500));
+  animation: nexus-spin 7s linear infinite;
+  transform: translate3d(-50%, -50%, 0) rotate(0deg);
+  will-change: transform;
+}
+
+.nexus-form-page .rift-gap {
+  border-radius: 21px;
+  background: var(--c-bg);
+  padding: 8px;
+  box-shadow: inset 0 0 28px 6px var(--c-bg);
+}
+
+.nexus-form-page .rift-inner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 2.75rem 3rem 2.5rem;
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(215, 31, 47, 0.26), transparent 60%),
+    radial-gradient(70% 60% at 0% 100%, rgba(239, 68, 68, 0.16), transparent 60%),
+    var(--c-bg);
+}
+
+.nexus-form-page .rift-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.08) 50%, transparent 65%);
+  animation: nexus-sweep 6s ease-in-out infinite;
+}
+
+.nexus-form-page label {
+  display: block;
+  margin: 1.15rem 0 0.45rem;
+  font-family: var(--f-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.nexus-form-page label:first-of-type {
+  margin-top: 0;
+}
+
+.nexus-form-page input,
+.nexus-form-page select {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  background: rgba(4, 3, 10, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--r-sm);
+  color: #ffffff;
+  font-family: var(--f-body);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.nexus-form-page input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+  font-family: var(--f-mono);
+  font-size: 0.85rem;
+}
+
+.nexus-form-page input:hover,
+.nexus-form-page select:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.nexus-form-page input:focus,
+.nexus-form-page select:focus {
+  border-color: var(--c-red-400);
+  background: rgba(10, 4, 8, 0.95);
+  box-shadow: 0 0 0 2px rgba(215, 31, 47, 0.3), 0 0 18px rgba(215, 31, 47, 0.35);
+}
+
+.nexus-form-page select {
+  appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--c-red-400) 50%),
+    linear-gradient(135deg, var(--c-red-400) 50%, transparent 50%);
+  background-position: calc(100% - 18px) calc(50% - 3px), calc(100% - 12px) calc(50% - 3px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+}
+
+.nexus-form-page select option {
+  background-color: var(--c-bg);
+  color: #ffffff;
+}
+
+.nexus-form-page .error-message {
+  display: block;
+  min-height: 1.1rem;
+  margin-top: 0.4rem;
+  font-family: var(--f-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--c-red-400);
+  opacity: 0;
+}
+
+.nexus-form-page .error-message.show {
+  opacity: 1;
+}
+
+.nexus-form-page .input-error {
+  border-color: var(--c-red-400) !important;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.35) !important;
+}
+
+.nexus-form-page .submit-btn {
+  margin-top: 1.65rem;
+  width: 100%;
+  padding: 14px 24px;
+  background: var(--c-red-500);
+  color: #ffffff;
+  border: 0;
+  border-radius: 2px;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-style: italic;
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0 30px rgba(215, 31, 47, 0.65);
+  transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.2s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.nexus-form-page .submit-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 46px rgba(239, 68, 68, 0.95);
+}
+
+.nexus-form-page .submit-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+@keyframes nexus-spin {
+  from { transform: translate3d(-50%, -50%, 0) rotate(0deg); }
+  to { transform: translate3d(-50%, -50%, 0) rotate(360deg); }
+}
+
+@keyframes nexus-twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes nexus-sweep {
+  0% { transform: translate3d(-120%, 0, 0); }
+  100% { transform: translate3d(220%, 0, 0); }
+}
+
+@media (max-width: 600px) {
+  .nexus-form-page {
+    align-items: flex-start;
+    padding: var(--s-5) var(--s-3);
+  }
+
+  .nexus-form-page .rift-inner {
+    padding: 1.75rem 1.35rem;
+  }
+}

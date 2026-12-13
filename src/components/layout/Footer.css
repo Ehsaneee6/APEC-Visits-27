@@ -1,0 +1,234 @@
+/* ---------- APEC Footer (1:1 match with feature/login) ---------- */
+.apec-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: #04030a;
+  color: #ffffff;
+  font-family: "Rajdhani", system-ui, sans-serif;
+  padding: 2.5rem 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .apec-footer {
+    padding: 3.5rem 2rem;
+  }
+}
+
+.apec-footer__grid {
+  margin: 0 auto;
+  display: grid;
+  max-width: 72rem;
+  gap: 2rem;
+}
+
+@media (min-width: 640px) {
+  .apec-footer__grid {
+    gap: 2.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .apec-footer__grid {
+    grid-template-columns: 1.2fr 1fr 1fr;
+  }
+}
+
+.apec-footer__desc {
+  margin: 1.25rem 0 0;
+  max-width: 24rem;
+  font-size: 15px;
+  line-height: 1.375;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+@media (min-width: 640px) {
+  .apec-footer__desc {
+    font-size: 1rem;
+  }
+}
+
+.apec-footer__heading {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Partners Grid */
+.apec-footer__partners {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.apec-footer__partner {
+  display: grid;
+  height: 3.5rem;
+  place-items: center;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.03);
+  padding: 0.5rem;
+  transition:
+    transform 300ms cubic-bezier(0.2, 0.9, 0.25, 1),
+    border-color 300ms cubic-bezier(0.2, 0.9, 0.25, 1),
+    background-color 300ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+@media (min-width: 640px) {
+  .apec-footer__partner {
+    height: 4rem;
+  }
+}
+
+.apec-footer__partner:hover {
+  transform: translateY(-0.25rem);
+  border-color: rgba(215, 31, 47, 0.6);
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.apec-footer__partner a {
+  display: grid;
+  height: 100%;
+  width: 100%;
+  place-items: center;
+}
+
+.apec-footer__partner img {
+  height: 2.5rem;
+  width: 100%;
+  object-fit: contain;
+  opacity: 0.7;
+  transition:
+    opacity 300ms cubic-bezier(0.2, 0.9, 0.25, 1),
+    filter 300ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+@media (min-width: 640px) {
+  .apec-footer__partner img {
+    height: 3rem;
+  }
+}
+
+.apec-footer__partner:hover img {
+  opacity: 1;
+  filter: drop-shadow(0 0 12px rgba(215, 31, 47, 0.65));
+}
+
+/* Contact Column */
+@media (min-width: 768px) {
+  .apec-footer__contact-col {
+    text-align: right;
+  }
+}
+
+.apec-footer__contacts {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: #ffffff;
+}
+
+@media (min-width: 640px) {
+  .apec-footer__contacts {
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .apec-footer__contacts {
+    margin-left: auto;
+    width: fit-content;
+    text-align: left;
+  }
+}
+
+.apec-footer__contact-link {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1.75rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  color: #ffffff;
+  text-decoration: none;
+  transition:
+    color 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 640px) {
+  .apec-footer__contact-link {
+    grid-template-columns: 2rem 1fr;
+  }
+}
+
+.apec-footer__contact-link:hover {
+  transform: translateY(-2px);
+  color: #ef4444;
+}
+
+.apec-footer__contact-link:active {
+  transform: translateY(0);
+}
+
+.apec-footer__contact-icon {
+  display: grid;
+  height: 1.75rem;
+  width: 1.75rem;
+  place-items: center;
+  border-radius: 9999px;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  transition:
+    transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 640px) {
+  .apec-footer__contact-icon {
+    height: 2rem;
+    width: 2rem;
+  }
+}
+
+.apec-footer__contact-link:hover .apec-footer__contact-icon {
+  transform: scale(1.1);
+  border-color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.2);
+}
+
+.apec-footer__contact-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Bottom Copyright Bar */
+.apec-footer__copy {
+  margin: 2rem auto 0;
+  max-width: 72rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 1.5rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+@media (min-width: 640px) {
+  .apec-footer__copy {
+    margin-top: 3rem;
+  }
+}
