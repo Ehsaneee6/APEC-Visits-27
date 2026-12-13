@@ -1,8 +1,7 @@
 // Shared content for the APEC Visits registration home page.
 // All copy is mock content so the team can swap in real details later.
 
-// Replace this with the real registration form URL when it goes live.
-export const REGISTRATION_URL = "#register";
+export const REGISTRATION_URL = "/apply";
 
 export const DISCIPLINES = [
   {
