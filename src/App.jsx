@@ -6,6 +6,8 @@ import RegisterCTA from "./components/RegisterCTA.jsx";
 import Faq from "./components/Faq.jsx";
 import Footer from "./components/Footer.jsx";
 import FeedbackPage from "./features/feedback/FeedbackPage.jsx";
+import FeedbackPage from "./features/forms/ApplyPage.jsx";
+import FeedbackPage from "./features/nexus/ChoosePage.jsx";
 
 function HomePage() {
   return (
