@@ -29,6 +29,7 @@ export default function Logo() {
       <img
         src="/logos/apec-logo.png"
         alt="APEC — In charge of change"
+        className="h-9 w-auto sm:h-10"
       />
     </span>
   );
