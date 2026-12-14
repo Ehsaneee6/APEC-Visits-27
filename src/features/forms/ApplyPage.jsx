@@ -1,79 +1,74 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import './ApplyPage.css';
+import applyOptionsData from '@/data/apply-options.json';
+import majorsData from '@/data/majors.json';
 
-const CONFIRMED_COMPANIES = [
-  {
-    name: 'ihomefuture',
-    years: ['Senior', 'Senior 2'],
-    majors: ['Electrical Power', 'Mechatronics'],
-  },
-  {
-    name: 'MAM Electric',
-    years: ['Junior', 'Senior', 'Senior 2'],
-    majors: ['Electrical Power', 'Mechanical Power', 'Energy'],
-  },
-  { name: 'Alumil', years: ['All levels'], majors: ['Civil', 'Architecture'] },
-  {
-    name: 'CRC Dorra',
-    years: ['Freshmen', 'Sophomore', 'Junior', 'Senior', 'Senior 2'],
-    majors: ['All Departments'],
-  },
-  { name: 'Korra-Energi', years: ['Junior', 'Senior', 'Senior 2'], majors: ['All Departments'] },
-  {
-    name: 'GAS',
-    years: ['All levels'],
-    majors: ['Mechatronics', 'Mechanical Power', 'Production', 'Automotive'],
-  },
-  { name: 'Hitachi Energy', years: ['Senior', 'Senior 2'], majors: ['Electrical Power'] },
-  {
-    name: 'Infinity',
-    years: ['Junior', 'Senior', 'Senior 2'],
-    majors: ['Electrical Power', 'Energy'],
-  },
-  { name: 'Systel', years: ['All levels'], majors: ['Communication'] },
-  { name: '3Brothers', years: ['All levels'], majors: ['Electrical Power'] },
-  { name: 'Mixel', years: ['Junior', 'Senior', 'Senior 2'], majors: ['Computer', 'Communication'] },
-  {
-    name: 'Wilo company',
-    years: ['Senior', 'Senior 2'],
-    majors: ['Mechanical Power', 'Electrical Power'],
-  },
-  { name: 'SLB', years: ['Junior', 'Senior', 'Senior 2'], majors: ['All Departments'] },
-  { name: 'Teknetic', years: ['Senior', 'Senior 2'], majors: ['All Departments'] },
-  { name: 'Electrolux', years: ['Senior', 'Senior 2'], majors: ['Production', 'Mechatronics'] },
-];
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
-const YEARS = [
-  { value: 'Freshmen', label: 'Freshmen (Prep)' },
-  { value: 'Sophomore', label: 'Sophomore' },
-  { value: 'Junior', label: 'Junior' },
-  { value: 'Senior', label: 'Senior 1' },
-  { value: 'Senior 2', label: 'Senior 2' },
-];
+// The API returns { data: [{ id, name, ... }] }; keep IDs as form values.
+function normalizeOptions(data) {
+  if (!Array.isArray(data)) return [];
+  return data.map((item) => {
+    if (typeof item === "string") return { value: item, label: item };
+    if (!item || typeof item !== 'object') return { value: String(item), label: String(item) };
+    if (item.value !== undefined && item.label) return { value: String(item.value), label: item.label };
+    if (item.id !== undefined && item.name) return { value: String(item.id), label: item.name };
+    if (item.value !== undefined) return { value: String(item.value), label: item.label ?? String(item.value) };
+    return { value: String(item), label: String(item) };
+  });
+}
 
-const PROGRAMS = ['Mainstream', 'Credit Hours (CHEP / I-CHEP)'];
+const FALLBACK_YEARS = normalizeOptions(applyOptionsData.fallbackYears);
+const PROGRAMS = normalizeOptions(applyOptionsData.programs);
+const FALLBACK_UNIVERSITIES = normalizeOptions(applyOptionsData.fallbackUniversities);
+const FALLBACK_FACULTIES = normalizeOptions(applyOptionsData.fallbackFaculties);
 
-const MAJORS = [
-  'Architecture',
-  'Civil',
-  'Computer',
-  'Communication',
-  'Electrical Power',
-  'Energy',
-  'Mechatronics',
-  'Mechanical Power',
-  'Production',
-  'Automotive',
-  'General / Prep',
-];
+const FALLBACK_MAJORS = normalizeOptions(majorsData);
 
-function filterCompanies(year, major) {
-  if (!year || !major) return [];
-  return CONFIRMED_COMPANIES.filter((company) => {
-    const yearMatch = company.years.includes('All levels') || company.years.includes(year);
-    const majorMatch = company.majors.includes('All Departments') || company.majors.includes(major);
-    return yearMatch && majorMatch;
+const CATALOG_ENDPOINTS = {
+  years: { path: 'years', fallback: FALLBACK_YEARS },
+  universities: { path: 'universities', fallback: FALLBACK_UNIVERSITIES },
+  faculties: { path: 'faculties', fallback: FALLBACK_FACULTIES },
+};
+
+async function fetchCatalog(path, signal) {
+  const response = await fetch(`${API_BASE_URL}/api/${path}`, { signal });
+  if (!response.ok) {
+    throw new Error(`Request failed (${response.status})`);
+  }
+
+  const payload = await response.json();
+  const records = Array.isArray(payload) ? payload : payload?.data;
+  if (!Array.isArray(records)) {
+    throw new Error('The API response did not contain a data list');
+  }
+  return normalizeOptions(records);
+}
+
+async function fetchVisits({ facultyId, yearId, majorId }) {
+  const query = new URLSearchParams({ faculty_id: facultyId, year_id: yearId });
+  if (yearId !== '1' && majorId) query.set('major_id', majorId);
+
+  const response = await fetch(`${API_BASE_URL}/api/visits?${query}`);
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(payload?.message || `Could not load matching visits (${response.status})`);
+  }
+
+  const visits = Array.isArray(payload) ? payload : payload?.data;
+  if (!Array.isArray(visits)) {
+    throw new Error('The visits API response did not contain a data list');
+  }
+
+  const companies = await fetchCatalog('companies').catch(() => []);
+  const companyNames = new Map(companies.map((company) => [company.value, company.label]));
+  return visits.map((visit) => {
+    const companyName = visit.company?.name || companyNames.get(String(visit.company_id));
+    if (!companyName) {
+      throw new Error(`Could not resolve company name for visit ${visit.id}.`);
+    }
+    return { ...visit, company_name: companyName };
   });
 }
 
@@ -84,6 +79,7 @@ export default function ApplyPage() {
     name: '',
     email: '',
     phone: '',
+    universityCode: '',
     university: '',
     faculty: '',
     year: '',
@@ -95,11 +91,81 @@ export default function ApplyPage() {
   const [errors, setErrors] = useState({});
   const [submitted] = useState(Boolean(location.state?.submitted));
   const audioRef = useRef(null);
+  const [catalogs, setCatalogs] = useState({
+    years: FALLBACK_YEARS,
+    universities: FALLBACK_UNIVERSITIES,
+    faculties: FALLBACK_FACULTIES,
+    majors: FALLBACK_MAJORS,
+  });
+  const [catalogErrors, setCatalogErrors] = useState({});
+  const [catalogsLoading, setCatalogsLoading] = useState(true);
+  const [majorsLoading, setMajorsLoading] = useState(false);
+  const [visitsLoading, setVisitsLoading] = useState(false);
+  const [visitLoadError, setVisitLoadError] = useState('');
 
-  const availableCompanies = useMemo(
-    () => filterCompanies(formData.year, formData.major),
-    [formData.year, formData.major],
-  );
+  useEffect(() => {
+    const controller = new AbortController();
+
+    Promise.all(
+      Object.entries(CATALOG_ENDPOINTS).map(async ([key, { path, fallback }]) => {
+        try {
+          const options = await fetchCatalog(path, controller.signal);
+          if (!controller.signal.aborted) {
+            setCatalogs((current) => ({ ...current, [key]: options }));
+          }
+        } catch (error) {
+          if (controller.signal.aborted) return;
+          setCatalogs((current) => ({ ...current, [key]: fallback }));
+          setCatalogErrors((current) => ({
+            ...current,
+            [key]: `Could not load ${key} from the API; showing the saved list instead.`,
+          }));
+          console.error(`Failed to load ${key}:`, error);
+        }
+      }),
+    ).finally(() => {
+      if (!controller.signal.aborted) setCatalogsLoading(false);
+    });
+
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const facultyId = formData.faculty;
+    if (!facultyId) {
+      setCatalogs((current) => ({ ...current, majors: FALLBACK_MAJORS }));
+      setMajorsLoading(false);
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    const fallbackMajors = normalizeOptions(
+      majorsData.filter((major) => String(major.faculty_id) === String(facultyId)),
+    );
+
+    setMajorsLoading(true);
+    fetchCatalog(`majors?faculty_id=${encodeURIComponent(facultyId)}`, controller.signal)
+      .then((majors) => {
+        if (!controller.signal.aborted) {
+          setCatalogs((current) => ({ ...current, majors }));
+          setCatalogErrors((current) => ({ ...current, majors: '' }));
+        }
+      })
+      .catch((error) => {
+        if (controller.signal.aborted) return;
+        setCatalogs((current) => ({ ...current, majors: fallbackMajors }));
+        setCatalogErrors((current) => ({
+          ...current,
+          majors: 'Could not load majors for this faculty; showing the saved list instead.',
+        }));
+        console.error('Failed to load faculty majors:', error);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setMajorsLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [formData.faculty]);
 
   const playThanosSound = () => {
     const audio = audioRef.current || new Audio('/sounds/one-to-go.mp3');
@@ -112,10 +178,18 @@ export default function ApplyPage() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+      ...(name === 'faculty' ? { major: '' } : {}),
+    }));
 
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }));
+    if (errors[name] || (name === 'faculty' && errors.major)) {
+      setErrors((prev) => ({
+        ...prev,
+        [name]: '',
+        ...(name === 'faculty' ? { major: '' } : {}),
+      }));
     }
   };
 
@@ -126,8 +200,15 @@ export default function ApplyPage() {
     if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       nextErrors.email = 'Please enter a valid email!';
     }
-    if (!/^01[0-2,5]{1}[0-9]{8}$/.test(formData.phone.trim())) {
+    if (!/^01[0125]\d{8}$/.test(formData.phone.trim())) {
       nextErrors.phone = 'Please enter a valid 11-digit phone number!';
+    }
+    if (formData.email.trim().toLowerCase().endsWith('.edu') || formData.email.trim().toLowerCase().includes('.edu.')) {
+      nextErrors.email = 'University .edu email addresses are not accepted';
+    }
+    if (!formData.universityCode.trim()) nextErrors.universityCode = 'Please enter your university code';
+    else if (formData.universityCode.trim().length > 50) {
+      nextErrors.universityCode = 'University code must be 50 characters or fewer';
     }
     if (!formData.university) nextErrors.university = 'Please select your university';
     if (!formData.faculty) nextErrors.faculty = 'Please select your faculty';
@@ -139,9 +220,23 @@ export default function ApplyPage() {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleContinue = () => {
-    if (!validateProfile()) return;
-    navigate('/choose', { state: { formData, availableCompanies } });
+  const handleContinue = async () => {
+    if (!validateProfile() || visitsLoading) return;
+    setVisitLoadError('');
+    setVisitsLoading(true);
+
+    try {
+      const availableCompanies = await fetchVisits({
+        facultyId: formData.faculty,
+        yearId: formData.year,
+        majorId: formData.major,
+      });
+      navigate('/choose', { state: { formData, availableCompanies } });
+    } catch (error) {
+      setVisitLoadError(error.message || 'Could not load matching visits. Please try again.');
+    } finally {
+      setVisitsLoading(false);
+    }
   };
 
   return (
@@ -253,44 +348,59 @@ export default function ApplyPage() {
                   {errors.phone || 'Please enter valid phone number!'}
                 </div>
 
-                <label htmlFor="university">University</label>
-                <select
-                  id="university"
-                  name="university"
-                  value={formData.university}
+                <label htmlFor="universityCode">University code</label>
+                <input
+                  type="text"
+                  id="universityCode"
+                  name="universityCode"
+                  value={formData.universityCode}
                   onChange={handleChange}
-                  className={errors.university ? 'input-error' : ''}
-                >
-                  <option value="">Select a university</option>
-                  <option value="Ain Shams University">Ain Shams University</option>
-                  <option value="Helwan University">Helwan University</option>
-                  <option value="Cairo University">Cairo University</option>
-                  <option value="Nile University">Nile University</option>
-                  <option value="Suez University">Suez University</option>
-                  <option value="Al Azhar University">Al Azhar University</option>
-                  <option value="Other">Other</option>
-                </select>
-                <div className={`error-message ${errors.university ? 'show' : ''}`}>
-                  {errors.university || 'Please select an option'}
+                  maxLength={50}
+                  className={errors.universityCode ? 'input-error' : ''}
+                />
+                <div className={`error-message ${errors.universityCode ? 'show' : ''}`}>
+                  {errors.universityCode || 'Please enter your university code'}
                 </div>
 
-                <label htmlFor="faculty">Faculty</label>
-                <select
-                  id="faculty"
-                  name="faculty"
-                  value={formData.faculty}
-                  onChange={handleChange}
-                  className={errors.faculty ? 'input-error' : ''}
-                >
-                  <option value="">Select a faculty</option>
-                  <option value="Faculty of Engineering">Faculty of Engineering</option>
-                  <option value="Faculty of Business">Faculty of Business</option>
-                  <option value="Faculty of Sciences">Faculty of Sciences</option>
-                  <option value="Other">Other</option>
-                </select>
-                <div className={`error-message ${errors.faculty ? 'show' : ''}`}>
-                  {errors.faculty || 'Please select an option'}
-                </div>
+              <label htmlFor="university">University</label>
+              <select
+                id="university"
+                name="university"
+                value={formData.university}
+                onChange={handleChange}
+                className={errors.university ? "input-error" : ""}
+                disabled={catalogsLoading}
+              >
+                <option value="">{catalogsLoading ? 'Loading universities…' : 'Select a university'}</option>
+                {catalogs.universities.map((university) => (
+                  <option key={university.value} value={university.value}>
+                    {university.label}
+                  </option>
+                ))}
+              </select>
+              <div className={`error-message ${errors.university ? "show" : ""}`}>
+                {errors.university || "Please select an option"}
+              </div>
+
+              <label htmlFor="faculty">Faculty</label>
+              <select
+                id="faculty"
+                name="faculty"
+                value={formData.faculty}
+                onChange={handleChange}
+                className={errors.faculty ? "input-error" : ""}
+                disabled={catalogsLoading}
+              >
+                <option value="">{catalogsLoading ? 'Loading faculties…' : 'Select a faculty'}</option>
+                {catalogs.faculties.map((faculty) => (
+                  <option key={faculty.value} value={faculty.value}>
+                    {faculty.label}
+                  </option>
+                ))}
+              </select>
+              <div className={`error-message ${errors.faculty ? "show" : ""}`}>
+                {errors.faculty || "Please select an option"}
+              </div>
 
                 {/* 1. YEAR */}
                 <label htmlFor="year">Year</label>
@@ -300,9 +410,10 @@ export default function ApplyPage() {
                   value={formData.year}
                   onChange={handleChange}
                   className={errors.year ? 'input-error' : ''}
+                  disabled={catalogsLoading}
                 >
-                  <option value="">Select a year</option>
-                  {YEARS.map((y) => (
+                  <option value="">{catalogsLoading ? 'Loading years…' : 'Select a year'}</option>
+                  {catalogs.years.map((y) => (
                     <option key={y.value} value={y.value}>
                       {y.label}
                     </option>
@@ -322,9 +433,9 @@ export default function ApplyPage() {
                   className={errors.program ? 'input-error' : ''}
                 >
                   <option value="">Select a program</option>
-                  {PROGRAMS.map((p) => (
-                    <option key={p} value={p}>
-                      {p}
+                  {PROGRAMS.map((program) => (
+                    <option key={program.value} value={program.value}>
+                      {program.label}
                     </option>
                   ))}
                 </select>
@@ -340,11 +451,18 @@ export default function ApplyPage() {
                   value={formData.major}
                   onChange={handleChange}
                   className={errors.major ? 'input-error' : ''}
+                  disabled={catalogsLoading || !formData.faculty || majorsLoading}
                 >
-                  <option value="">Select a major</option>
-                  {MAJORS.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
+                  <option value="">
+                    {catalogsLoading || majorsLoading
+                      ? 'Loading majors…'
+                      : formData.faculty
+                        ? 'Select a major'
+                        : 'Select a faculty first'}
+                  </option>
+                  {catalogs.majors.map((major) => (
+                    <option key={major.value} value={major.value}>
+                      {major.label}
                     </option>
                   ))}
                 </select>
@@ -352,8 +470,9 @@ export default function ApplyPage() {
                   {errors.major || 'Please select an option'}
                 </div>
 
-                <button type="button" className="submit-btn" onClick={handleContinue}>
-                  Choose your path
+                {visitLoadError && <p className="catalog-error" role="alert">{visitLoadError}</p>}
+                <button type="button" className="submit-btn" onClick={handleContinue} disabled={visitsLoading}>
+                  {visitsLoading ? 'Loading matching visits…' : 'Choose your path'}
                 </button>
               </form>
             )}

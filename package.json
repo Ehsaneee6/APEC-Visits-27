@@ -5,8 +5,9 @@
   "type": "module",
   "description": "APEC Visits — multiverse & timeline landing page (React + JSX)",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "fetch:static": "node scripts/fetch-static-data.js",
+    "dev": "npm run fetch:static && vite",
+    "build": "npm run fetch:static && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

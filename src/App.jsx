@@ -39,6 +39,7 @@ export default function App() {
         <Route path="/apply" element={<SiteLayout><ApplyPage /></SiteLayout>} />
         <Route path="/choose" element={<SiteLayout><ChoosePage /></SiteLayout>} />
         <Route path="/feedback" element={<FeedbackPage />} />
+        <Route path="/apply" element={<ApplyPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

@@ -208,6 +208,14 @@
   color: #ffffff;
 }
 
+.apply-page .preference-ratio-field {
+  margin-top: 1.25rem;
+}
+
+.apply-page .preference-ratio-field label {
+  margin-top: 0;
+}
+
 .apply-page form > label:first-of-type {
   margin-top: 0;
 }
@@ -215,6 +223,7 @@
 .apply-page input[type="text"],
 .apply-page input[type="email"],
 .apply-page input[type="tel"],
+.apply-page input[type="datetime-local"],
 .apply-page select {
   width: 100%;
   height: 46px;
@@ -298,6 +307,12 @@
   color: #ef4444;
 }
 
+.apply-page .track-hint.is-empty {
+  border-left-color: rgba(209, 213, 219, 0.45);
+  background: rgba(156, 163, 175, 0.08);
+  color: #9ca3af;
+}
+
 .apply-page .error-message {
   display: none;
   margin-top: 0.4rem;
@@ -309,6 +324,14 @@
 
 .apply-page .error-message.show {
   display: block;
+}
+
+.apply-page .catalog-error {
+  margin: 0.4rem 0 0;
+  color: #ff9aaa;
+  font-family: "Share Tech Mono", ui-monospace, monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.03em;
 }
 
 .apply-page .input-error {
@@ -344,6 +367,22 @@
 
 .apply-page .submit-btn:active {
   transform: translateY(0) scale(0.98);
+}
+
+.apply-page .submit-btn:disabled,
+.apply-page .submit-btn:disabled:hover,
+.apply-page .submit-btn:disabled:active {
+  margin: 1.25rem 0 0.25rem;
+  padding: 0.55rem 0.85rem;
+  transform: none;
+  background: rgba(215, 31, 47, 0.12);
+  font-family: "Share Tech Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: #ef4444;
+  cursor: not-allowed;
+  box-shadow: none;
+  transition: none;
 }
 
 /* ---------- Stay Tuned Confirmation Screen ---------- */

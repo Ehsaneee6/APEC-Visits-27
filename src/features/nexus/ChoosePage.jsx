@@ -8,6 +8,8 @@ const PREFERENCES = [
   { key: "pref3", label: "Third preference" },
 ];
 
+const PREFERENCE_RATIOS = ["100:0:0", "80:20:0", "60:40:0", "60:20:20", "40:40:20"];
+
 export default function ChoosePage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -17,8 +19,11 @@ export default function ChoosePage() {
     pref1: "",
     pref2: "",
     pref3: "",
+    preferencePercentage: "",
   });
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!formData || !Array.isArray(availableCompanies)) {
     return <Navigate to="/apply" replace />;
@@ -26,14 +31,19 @@ export default function ChoosePage() {
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setPreferences((current) => ({ ...current, [name]: value }));
-    if (errors[name]) {
-      setErrors((current) => ({ ...current, [name]: "" }));
+    setPreferences((current) => ({
+      ...current,
+      [name]: value,
+      ...(PREFERENCES.some((preference) => preference.key === name) ? { preferencePercentage: "" } : {}),
+    }));
+    if (errors[name] || errors.preferencePercentage || errors.percentTotal) {
+      setErrors((current) => ({ ...current, [name]: "", preferencePercentage: "", percentTotal: "" }));
     }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isSubmitting) return;
     const nextErrors = {};
 
     if (availableCompanies.length > 0 && !preferences.pref1) {
@@ -52,14 +62,67 @@ export default function ChoosePage() {
       nextErrors.pref3 = "Preferences must be different";
     }
 
+    if (preferences.pref3 && !preferences.pref2) {
+      nextErrors.pref3 = "Select a second preference before the third";
+    }
+
+    const activePreferenceCount = PREFERENCES.filter(({ key }) => preferences[key]).length;
+    const validRatios = PREFERENCE_RATIOS.filter(
+      (ratio) => ratio.split(":").filter((part) => Number(part) > 0).length <= activePreferenceCount,
+    );
+    if (activePreferenceCount > 0 && !validRatios.includes(preferences.preferencePercentage)) {
+      nextErrors.preferencePercentage = "Select a valid preference ratio";
+    }
+
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    const audio = new Audio("/sounds/one-to-go.mp3");
-    audio.play().catch((err) => {
-      console.error("Audio playback failed:", err.name, err.message);
-    });
-    navigate("/apply", { state: { submitted: true } });
+    setSubmitError("");
+    setIsSubmitting(true);
+
+    const payload = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      phone: formData.phone.trim(),
+      major_id: Number(formData.major),
+      year_id: Number(formData.year),
+      first_preference: Number(preferences.pref1),
+      second_preference: preferences.pref2 ? Number(preferences.pref2) : null,
+      third_preference: preferences.pref3 ? Number(preferences.pref3) : null,
+      university_id: Number(formData.university),
+      faculty_id: Number(formData.faculty),
+      preference_percentage: preferences.preferencePercentage,
+      university_code: formData.universityCode.trim(),
+      program: formData.program,
+    };
+
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"}/api/applicants`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const validationMessages = result?.errors
+          ? Object.values(result.errors).flat().join(" ")
+          : "";
+        throw new Error(validationMessages || result?.message || `Registration failed (${response.status}).`);
+      }
+
+      const audio = new Audio("/sounds/one-to-go.mp3");
+      audio.play().catch((err) => {
+        console.error("Audio playback failed:", err.name, err.message);
+      });
+      navigate("/apply", {
+        state: { submitted: true, formData, preferences, applicantId: result?.id },
+      });
+    } catch (error) {
+      setSubmitError(error.message || "Could not complete registration. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -76,16 +139,16 @@ export default function ChoosePage() {
               <p className="track-hint">
                 {`// ${availableCompanies.length} CONFIRMED ${
                   availableCompanies.length === 1 ? "COMPANY" : "COMPANIES"
-                } AVAILABLE FOR YOUR YEAR & MAJOR`}
+                } AVAILABLE`}
               </p>
             ) : (
-              <p className="track-hint">// NO COMPANIES AVAILABLE FOR THIS COMBINATION</p>
+              <p className="track-hint is-empty">// NO COMPANIES AVAILABLE FOR THIS COMBINATION</p>
             )}
 
             {PREFERENCES.map(({ key, label }) => {
-              const chosenElsewhere = Object.values(preferences).filter(
-                (value) => value && value !== preferences[key]
-              );
+              const chosenElsewhere = PREFERENCES
+                .map((preference) => preferences[preference.key])
+                .filter((value) => value && value !== preferences[key]);
 
               return (
                 <div key={key}>
@@ -99,17 +162,15 @@ export default function ChoosePage() {
                     className={errors[key] ? "input-error" : ""}
                   >
                     <option value="">
-                      {availableCompanies.length === 0
-                        ? "No companies available"
-                        : "Select a company"}
+                      {availableCompanies.length === 0 ? "No companies available" : "Select a company"}
                     </option>
-                    {availableCompanies.map((company) => (
+                    {availableCompanies.map((visit) => (
                       <option
-                        key={company.name}
-                        value={company.name}
-                        disabled={chosenElsewhere.includes(company.name)}
+                        key={visit.id}
+                        value={String(visit.id)}
+                        disabled={chosenElsewhere.includes(String(visit.id))}
                       >
-                        {company.name}
+                        {visit.company_name}
                       </option>
                     ))}
                   </select>
@@ -120,8 +181,35 @@ export default function ChoosePage() {
               );
             })}
 
-            <button type="submit" className="submit-btn">
-              Book your slot
+            <div className="preference-ratio-field">
+              <label htmlFor="preferencePercentage">Preference ratio (1st:2nd:3rd)</label>
+              <select
+                id="preferencePercentage"
+                name="preferencePercentage"
+                value={preferences.preferencePercentage}
+                onChange={handleChange}
+                disabled={!preferences.pref1}
+                className={errors.preferencePercentage ? "input-error" : ""}
+              >
+                <option value="">Select a preference ratio</option>
+                {PREFERENCE_RATIOS.filter(
+                  (ratio) =>
+                    ratio.split(":").filter((part) => Number(part) > 0).length <=
+                    PREFERENCES.filter(({ key }) => preferences[key]).length,
+                ).map((ratio) => (
+                  <option key={ratio} value={ratio}>
+                    {ratio}
+                  </option>
+                ))}
+              </select>
+              <div className={`error-message ${errors.preferencePercentage ? "show" : ""}`}>
+                {errors.preferencePercentage || "Choose how to distribute 100% across your preferences"}
+              </div>
+            </div>
+
+            {submitError && <p className="catalog-error" role="alert">{submitError}</p>}
+            <button type="submit" className="submit-btn" disabled={availableCompanies.length === 0 || isSubmitting}>
+              {isSubmitting ? "Submitting application…" : availableCompanies.length === 0 ? 'No companies to book' : 'Book your slot'}
             </button>
             <div className="stay-tuned-actions">
               <Link to="/apply" state={{ formData }} className="btn-back-nexus">
