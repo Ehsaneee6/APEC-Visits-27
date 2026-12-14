@@ -27,7 +27,7 @@ export default function Logo() {
   return (
     <span className="apec-logo">
       <img
-        src="/logos/apec-logo.png"
+        src={`${import.meta.env.BASE_URL}logos/apec-logo.png`}
         alt="APEC — In charge of change"
         className="h-9 w-auto sm:h-10"
       />

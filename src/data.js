@@ -1,6 +1,8 @@
 // Shared content for the APEC Visits registration home page.
 // All copy is mock content so the team can swap in real details later.
 
+const PUBLIC_BASE_URL = import.meta.env.BASE_URL;
+
 export const REGISTRATION_URL = "/apply";
 
 export const DISCIPLINES = [
@@ -54,6 +56,6 @@ export const FAQS = [
 ];
 
 export const PARTNERS = [
-  { name: "Alumil", src: "/logos/alumil-logo.png", href: "https://www.alumil.com/egypt/homeowners" },
-  { name: "Siemens", src: "/logos/Siemens-Logo.png", href: "https://www.siemens.com/en-us/" },
+  { name: "Alumil", src: `${PUBLIC_BASE_URL}logos/alumil-logo.png`, href: "https://www.alumil.com/egypt/homeowners" },
+  { name: "Siemens", src: `${PUBLIC_BASE_URL}logos/Siemens-Logo.png`, href: "https://www.siemens.com/en-us/" },
 ];

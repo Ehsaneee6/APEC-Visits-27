@@ -1,4 +1,5 @@
 import Reveal from "./Reveal.jsx";
+import { Link } from "react-router-dom";
 import { REGISTRATION_URL } from "../data.js";
 
 export default function RegisterCTA() {
@@ -27,12 +28,12 @@ export default function RegisterCTA() {
                 Four majors, twelve specialties, one visit. Register for the APEC Visits edition and
                 take your engineering career out of the classroom.
               </p>
-              <a
-                href={REGISTRATION_URL}
+              <Link
+                to={REGISTRATION_URL}
                 className="mt-8 inline-flex items-center gap-2 rounded-sm bg-apec px-6 py-3.5 font-display text-base font-extrabold uppercase italic tracking-wide text-white shadow-[0_0_30px_rgba(215,31,47,0.65)] transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] hover:-translate-y-1 hover:shadow-[0_0_46px_rgba(239,68,68,0.95)] active:translate-y-0 active:scale-[0.98] sm:gap-3 sm:px-8 sm:py-4 sm:text-lg"
               >
                 Register for APEC Visits <span aria-hidden="true">→</span>
-              </a>
+              </Link>
             </div>
           </div>
         </Reveal>

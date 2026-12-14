@@ -8,6 +8,7 @@ const PREFERENCES = [
   { key: "pref3", label: "Third preference" },
 ];
 
+const ONE_TO_GO_SOUND = `${import.meta.env.BASE_URL}sounds/one-to-go.mp3`;
 const PREFERENCE_RATIOS = ["100:0:0", "80:20:0", "60:40:0", "60:20:20", "40:40:20"];
 
 export default function ChoosePage() {
@@ -111,7 +112,7 @@ export default function ChoosePage() {
         throw new Error(validationMessages || result?.message || `Registration failed (${response.status}).`);
       }
 
-      const audio = new Audio("/sounds/one-to-go.mp3");
+      const audio = new Audio(ONE_TO_GO_SOUND);
       audio.play().catch((err) => {
         console.error("Audio playback failed:", err.name, err.message);
       });

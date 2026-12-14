@@ -5,8 +5,15 @@ import { fileURLToPath } from 'url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 
-// API base URL - can be overridden via env var
-const API_BASE = process.env.VITE_API_BASE_URL || 'http://localhost:8000';
+// Node does not provide Vite's import.meta.env; load the project .env explicitly.
+try {
+    process.loadEnvFile(resolve(ROOT, '.env'));
+} catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+}
+
+// API base URL - can be overridden via .env or the process environment.
+const API_BASE = (process.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/+$/, '');
 
 async function fetchJson(url) {
     const res = await fetch(url);

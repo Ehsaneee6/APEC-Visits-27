@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Logo from "./Logo.jsx";
 import { REGISTRATION_URL } from "../data.js";
 
@@ -9,6 +9,7 @@ const LINKS = [
   { href: "#register", label: "Register" },
   { href: "#faq", label: "FAQ" },
 ];
+const APP_BASE_URL = import.meta.env.BASE_URL;
 
 export default function Navbar() {
   const [solid, setSolid] = useState(false);
@@ -31,7 +32,7 @@ export default function Navbar() {
       }`}
     >
       <div className="flex h-14 w-full items-center justify-between px-6 sm:h-16 sm:px-10 lg:px-14">
-        <a href={isHomePage ? "#top" : "/#top"} aria-label="APEC Visits home">
+        <a href={isHomePage ? "#top" : `${APP_BASE_URL}#top`} aria-label="APEC Visits home">
           <Logo />
         </a>
 
@@ -39,18 +40,18 @@ export default function Navbar() {
           {LINKS.map((l) => (
             <a
               key={l.href}
-              href={isHomePage ? l.href : `/${l.href}`}
+              href={isHomePage ? l.href : `${APP_BASE_URL}${l.href}`}
               className="relative text-sm font-bold uppercase tracking-[0.18em] text-white/70 transition-[color,transform] duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] hover:-translate-y-0.5 hover:text-crimson after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-0 after:bg-crimson after:transition-[width] after:duration-200 after:content-[''] hover:after:w-full"
             >
               {l.label}
             </a>
           ))}
-          <a
-            href={REGISTRATION_URL}
+          <Link
+            to={REGISTRATION_URL}
             className="rounded-sm bg-apec px-5 py-2.5 text-sm font-bold uppercase tracking-[0.18em] text-white shadow-[0_0_22px_rgba(215,31,47,0.55)] transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] hover:-translate-y-0.5 hover:shadow-[0_0_32px_rgba(239,68,68,0.9)] active:translate-y-0 active:scale-[0.98]"
           >
             Register now
-          </a>
+          </Link>
         </nav>
 
         <button
@@ -85,20 +86,20 @@ export default function Navbar() {
           {LINKS.map((l) => (
             <a
               key={l.href}
-              href={isHomePage ? l.href : `/${l.href}`}
+              href={isHomePage ? l.href : `${APP_BASE_URL}${l.href}`}
               onClick={() => setOpen(false)}
               className="rounded-md px-3 py-2.5 text-sm font-bold uppercase tracking-[0.18em] text-white/80 transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] hover:translate-x-1 hover:bg-white/5 hover:text-crimson sm:py-3"
             >
               {l.label}
             </a>
           ))}
-          <a
-            href={REGISTRATION_URL}
+          <Link
+            to={REGISTRATION_URL}
             onClick={() => setOpen(false)}
             className="mt-2 rounded-sm bg-apec px-5 py-2.5 text-center text-sm font-bold uppercase tracking-[0.18em] text-white transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(239,68,68,0.8)] active:translate-y-0 active:scale-[0.98] sm:py-3"
           >
             Register now
-          </a>
+          </Link>
         </nav>
       )}
     </header>

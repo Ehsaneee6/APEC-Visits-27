@@ -32,14 +32,15 @@ function HomePage() {
 }
 
 export default function App() {
+  const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
+
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/apply" element={<SiteLayout><ApplyPage /></SiteLayout>} />
         <Route path="/choose" element={<SiteLayout><ChoosePage /></SiteLayout>} />
         <Route path="/feedback" element={<FeedbackPage />} />
-        <Route path="/apply" element={<ApplyPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

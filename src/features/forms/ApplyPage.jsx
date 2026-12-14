@@ -5,6 +5,7 @@ import applyOptionsData from '@/data/apply-options.json';
 import majorsData from '@/data/majors.json';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const ONE_TO_GO_SOUND = `${import.meta.env.BASE_URL}sounds/one-to-go.mp3`;
 
 // The API returns { data: [{ id, name, ... }] }; keep IDs as form values.
 function normalizeOptions(data) {
@@ -168,7 +169,7 @@ export default function ApplyPage() {
   }, [formData.faculty]);
 
   const playThanosSound = () => {
-    const audio = audioRef.current || new Audio('/sounds/one-to-go.mp3');
+    const audio = audioRef.current || new Audio(ONE_TO_GO_SOUND);
     audio.currentTime = 0;
     audio.volume = 1;
     audio.play().catch((err) => {
@@ -244,7 +245,7 @@ export default function ApplyPage() {
       <div className="stars" aria-hidden="true" />
       <div className="stars-b" aria-hidden="true" />
 
-      <audio ref={audioRef} src="/sounds/one-to-go.mp3" preload="auto" />
+      <audio ref={audioRef} src={ONE_TO_GO_SOUND} preload="auto" />
 
       <div className="apply-content">
         {!submitted && (
