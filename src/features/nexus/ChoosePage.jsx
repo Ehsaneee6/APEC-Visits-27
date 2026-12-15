@@ -1,6 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import "@/features/forms/ApplyPage.css";
+import SearchableSelect from "@/components/ui/SearchableSelect.jsx";
+import {
+  APPLY_CACHE_KEY,
+  CHOOSE_CACHE_KEY,
+  clearCache,
+  readCache,
+  writeCache,
+} from "@/lib/progressCache.js";
 
 const PREFERENCES = [
   { key: "pref1", label: "First preference" },
@@ -8,23 +16,31 @@ const PREFERENCES = [
   { key: "pref3", label: "Third preference" },
 ];
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").replace(/\/+$/, "");
 const ONE_TO_GO_SOUND = `${import.meta.env.BASE_URL}sounds/one-to-go.mp3`;
 const PREFERENCE_RATIOS = ["100:0:0", "80:20:0", "60:40:0", "60:20:20", "40:40:20"];
 
 export default function ChoosePage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const formData = location.state?.formData;
-  const availableCompanies = location.state?.availableCompanies;
-  const [preferences, setPreferences] = useState({
+  const cachedApply = readCache(APPLY_CACHE_KEY);
+  const formData = location.state?.formData || cachedApply?.formData;
+  const availableCompanies = location.state?.availableCompanies || cachedApply?.availableCompanies;
+  const [preferences, setPreferences] = useState(() => ({
     pref1: "",
     pref2: "",
     pref3: "",
     preferencePercentage: "",
-  });
+    ...readCache(CHOOSE_CACHE_KEY),
+  }));
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!formData || !Array.isArray(availableCompanies)) return;
+    writeCache(CHOOSE_CACHE_KEY, preferences);
+  }, [preferences, formData, availableCompanies]);
 
   if (!formData || !Array.isArray(availableCompanies)) {
     return <Navigate to="/apply" replace />;
@@ -93,12 +109,12 @@ export default function ChoosePage() {
       university_id: Number(formData.university),
       faculty_id: Number(formData.faculty),
       preference_percentage: preferences.preferencePercentage,
-      university_code: formData.universityCode.trim(),
+      national_id: (formData.nationalId || "").trim(),
       program: formData.program,
     };
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"}/api/applicants`, {
+      const response = await fetch(`${API_BASE_URL}/api/applicants`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(payload),
@@ -116,6 +132,8 @@ export default function ChoosePage() {
       audio.play().catch((err) => {
         console.error("Audio playback failed:", err.name, err.message);
       });
+      clearCache(APPLY_CACHE_KEY);
+      clearCache(CHOOSE_CACHE_KEY);
       navigate("/apply", {
         state: { submitted: true, formData, preferences, applicantId: result?.id },
       });
@@ -134,16 +152,16 @@ export default function ChoosePage() {
       <div className="rift-frame">
         <div className="rift-gap">
           <form className="rift-inner" onSubmit={handleSubmit} noValidate>
-            <p className="stay-tuned-tag">Choose your path // Preferences</p>
+            <p className="stay-tuned-tag">Choose your path</p>
 
             {availableCompanies.length > 0 ? (
               <p className="track-hint">
-                {`// ${availableCompanies.length} CONFIRMED ${
+                {`${availableCompanies.length} CONFIRMED ${
                   availableCompanies.length === 1 ? "COMPANY" : "COMPANIES"
                 } AVAILABLE`}
               </p>
             ) : (
-              <p className="track-hint is-empty">// NO COMPANIES AVAILABLE FOR THIS COMBINATION</p>
+              <p className="track-hint is-empty">NO COMPANIES AVAILABLE FOR THIS COMBINATION</p>
             )}
 
             {PREFERENCES.map(({ key, label }) => {
@@ -151,30 +169,26 @@ export default function ChoosePage() {
                 .map((preference) => preferences[preference.key])
                 .filter((value) => value && value !== preferences[key]);
 
+              const companyOptions = availableCompanies.map((visit) => ({
+                value: String(visit.id),
+                label: visit.company_name,
+                disabled: chosenElsewhere.includes(String(visit.id)),
+              }));
+
               return (
                 <div key={key}>
                   <label htmlFor={key}>{label}</label>
-                  <select
+                  <SearchableSelect
                     id={key}
                     name={key}
                     value={preferences[key]}
                     onChange={handleChange}
+                    options={companyOptions}
+                    placeholder={availableCompanies.length === 0 ? "No companies available" : "Select a company"}
                     disabled={availableCompanies.length === 0}
-                    className={errors[key] ? "input-error" : ""}
-                  >
-                    <option value="">
-                      {availableCompanies.length === 0 ? "No companies available" : "Select a company"}
-                    </option>
-                    {availableCompanies.map((visit) => (
-                      <option
-                        key={visit.id}
-                        value={String(visit.id)}
-                        disabled={chosenElsewhere.includes(String(visit.id))}
-                      >
-                        {visit.company_name}
-                      </option>
-                    ))}
-                  </select>
+                    hasError={Boolean(errors[key])}
+                    allowClear={key !== "pref1"}
+                  />
                   <div className={`error-message ${errors[key] ? "show" : ""}`}>
                     {errors[key] || "Please select an option"}
                   </div>
@@ -184,25 +198,20 @@ export default function ChoosePage() {
 
             <div className="preference-ratio-field">
               <label htmlFor="preferencePercentage">Preference ratio (1st:2nd:3rd)</label>
-              <select
+              <SearchableSelect
                 id="preferencePercentage"
                 name="preferencePercentage"
                 value={preferences.preferencePercentage}
                 onChange={handleChange}
-                disabled={!preferences.pref1}
-                className={errors.preferencePercentage ? "input-error" : ""}
-              >
-                <option value="">Select a preference ratio</option>
-                {PREFERENCE_RATIOS.filter(
+                options={PREFERENCE_RATIOS.filter(
                   (ratio) =>
                     ratio.split(":").filter((part) => Number(part) > 0).length <=
                     PREFERENCES.filter(({ key }) => preferences[key]).length,
-                ).map((ratio) => (
-                  <option key={ratio} value={ratio}>
-                    {ratio}
-                  </option>
-                ))}
-              </select>
+                ).map((ratio) => ({ value: ratio, label: ratio }))}
+                placeholder="Select a preference ratio"
+                disabled={!preferences.pref1}
+                hasError={Boolean(errors.preferencePercentage)}
+              />
               <div className={`error-message ${errors.preferencePercentage ? "show" : ""}`}>
                 {errors.preferencePercentage || "Choose how to distribute 100% across your preferences"}
               </div>
@@ -213,7 +222,11 @@ export default function ChoosePage() {
               {isSubmitting ? "Submitting application…" : availableCompanies.length === 0 ? 'No companies to book' : 'Book your slot'}
             </button>
             <div className="stay-tuned-actions">
-              <Link to="/apply" state={{ formData }} className="btn-back-nexus">
+              <Link
+                to="/apply"
+                state={{ formData, fromChoose: true }}
+                className="btn-back-nexus"
+              >
                 Back to application
               </Link>
             </div>

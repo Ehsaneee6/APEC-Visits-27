@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import './ApplyPage.css';
+import SearchableSelect from '@/components/ui/SearchableSelect.jsx';
+import {
+  APPLY_CACHE_KEY,
+  readCache,
+  writeCache,
+} from '@/lib/progressCache.js';
 import applyOptionsData from '@/data/apply-options.json';
 import majorsData from '@/data/majors.json';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/+$/, '');
 const ONE_TO_GO_SOUND = `${import.meta.env.BASE_URL}sounds/one-to-go.mp3`;
 
 // The API returns { data: [{ id, name, ... }] }; keep IDs as form values.
@@ -34,7 +40,7 @@ const CATALOG_ENDPOINTS = {
 };
 
 async function fetchCatalog(path, signal) {
-  const response = await fetch(`${API_BASE_URL}/api/${path}`, { signal });
+  const response = await fetch(`${API_BASE_URL}/api/${path.replace(/^\/+/, '')}`, { signal });
   if (!response.ok) {
     throw new Error(`Request failed (${response.status})`);
   }
@@ -76,16 +82,25 @@ async function fetchVisits({ facultyId, yearId, majorId }) {
 export default function ApplyPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const cachedProgress = readCache(APPLY_CACHE_KEY);
+  const shouldResumeChoose =
+    !location.state?.submitted &&
+    !location.state?.fromChoose &&
+    cachedProgress?.step === 'choose' &&
+    Boolean(cachedProgress?.formData) &&
+    Array.isArray(cachedProgress?.availableCompanies);
+
   const [formData, setFormData] = useState(() => ({
     name: '',
     email: '',
     phone: '',
-    universityCode: '',
+    nationalId: '',
     university: '',
     faculty: '',
     year: '',
     program: '',
     major: '',
+    ...cachedProgress?.formData,
     ...location.state?.formData,
   }));
 
@@ -103,6 +118,22 @@ export default function ApplyPage() {
   const [majorsLoading, setMajorsLoading] = useState(false);
   const [visitsLoading, setVisitsLoading] = useState(false);
   const [visitLoadError, setVisitLoadError] = useState('');
+
+  useEffect(() => {
+    if (shouldResumeChoose) {
+      navigate('/choose', { replace: true });
+    }
+  }, [shouldResumeChoose, navigate]);
+
+  useEffect(() => {
+    if (submitted || shouldResumeChoose) return;
+    const prev = readCache(APPLY_CACHE_KEY);
+    writeCache(APPLY_CACHE_KEY, {
+      ...prev,
+      formData,
+      step: 'apply',
+    });
+  }, [formData, submitted, shouldResumeChoose]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -207,9 +238,9 @@ export default function ApplyPage() {
     if (formData.email.trim().toLowerCase().endsWith('.edu') || formData.email.trim().toLowerCase().includes('.edu.')) {
       nextErrors.email = 'University .edu email addresses are not accepted';
     }
-    if (!formData.universityCode.trim()) nextErrors.universityCode = 'Please enter your university code';
-    else if (formData.universityCode.trim().length > 50) {
-      nextErrors.universityCode = 'University code must be 50 characters or fewer';
+    if (!formData.nationalId.trim()) nextErrors.nationalId = 'Please enter your National ID or Passport ID';
+    else if (formData.nationalId.trim().length > 50) {
+      nextErrors.nationalId = 'National ID / Passport ID must be 50 characters or fewer';
     }
     if (!formData.university) nextErrors.university = 'Please select your university';
     if (!formData.faculty) nextErrors.faculty = 'Please select your faculty';
@@ -231,6 +262,11 @@ export default function ApplyPage() {
         facultyId: formData.faculty,
         yearId: formData.year,
         majorId: formData.major,
+      });
+      writeCache(APPLY_CACHE_KEY, {
+        formData,
+        availableCompanies,
+        step: 'choose',
       });
       navigate('/choose', { state: { formData, availableCompanies } });
     } catch (error) {
@@ -349,124 +385,100 @@ export default function ApplyPage() {
                   {errors.phone || 'Please enter valid phone number!'}
                 </div>
 
-                <label htmlFor="universityCode">University code</label>
+                <label htmlFor="nationalId">National ID / Passport ID</label>
                 <input
                   type="text"
-                  id="universityCode"
-                  name="universityCode"
-                  value={formData.universityCode}
+                  id="nationalId"
+                  name="nationalId"
+                  value={formData.nationalId}
                   onChange={handleChange}
                   maxLength={50}
-                  className={errors.universityCode ? 'input-error' : ''}
+                  placeholder="National ID or Passport ID"
+                  className={errors.nationalId ? 'input-error' : ''}
                 />
-                <div className={`error-message ${errors.universityCode ? 'show' : ''}`}>
-                  {errors.universityCode || 'Please enter your university code'}
+                <div className={`error-message ${errors.nationalId ? 'show' : ''}`}>
+                  {errors.nationalId || 'Please enter your National ID or Passport ID'}
                 </div>
 
               <label htmlFor="university">University</label>
-              <select
+              <SearchableSelect
                 id="university"
                 name="university"
                 value={formData.university}
                 onChange={handleChange}
-                className={errors.university ? "input-error" : ""}
+                options={catalogs.universities}
+                placeholder={catalogsLoading ? 'Loading universities…' : 'Select a university'}
+                hasError={Boolean(errors.university)}
                 disabled={catalogsLoading}
-              >
-                <option value="">{catalogsLoading ? 'Loading universities…' : 'Select a university'}</option>
-                {catalogs.universities.map((university) => (
-                  <option key={university.value} value={university.value}>
-                    {university.label}
-                  </option>
-                ))}
-              </select>
+              />
               <div className={`error-message ${errors.university ? "show" : ""}`}>
                 {errors.university || "Please select an option"}
               </div>
 
               <label htmlFor="faculty">Faculty</label>
-              <select
+              <SearchableSelect
                 id="faculty"
                 name="faculty"
                 value={formData.faculty}
                 onChange={handleChange}
-                className={errors.faculty ? "input-error" : ""}
+                options={catalogs.faculties}
+                placeholder={catalogsLoading ? 'Loading faculties…' : 'Select a faculty'}
+                hasError={Boolean(errors.faculty)}
                 disabled={catalogsLoading}
-              >
-                <option value="">{catalogsLoading ? 'Loading faculties…' : 'Select a faculty'}</option>
-                {catalogs.faculties.map((faculty) => (
-                  <option key={faculty.value} value={faculty.value}>
-                    {faculty.label}
-                  </option>
-                ))}
-              </select>
+              />
               <div className={`error-message ${errors.faculty ? "show" : ""}`}>
                 {errors.faculty || "Please select an option"}
               </div>
 
                 {/* 1. YEAR */}
                 <label htmlFor="year">Year</label>
-                <select
+                <SearchableSelect
                   id="year"
                   name="year"
                   value={formData.year}
                   onChange={handleChange}
-                  className={errors.year ? 'input-error' : ''}
+                  options={catalogs.years}
+                  placeholder={catalogsLoading ? 'Loading years…' : 'Select a year'}
+                  hasError={Boolean(errors.year)}
                   disabled={catalogsLoading}
-                >
-                  <option value="">{catalogsLoading ? 'Loading years…' : 'Select a year'}</option>
-                  {catalogs.years.map((y) => (
-                    <option key={y.value} value={y.value}>
-                      {y.label}
-                    </option>
-                  ))}
-                </select>
+                />
                 <div className={`error-message ${errors.year ? 'show' : ''}`}>
                   {errors.year || 'Please select an option'}
                 </div>
 
                 {/* 2. PROGRAM */}
                 <label htmlFor="program">Program</label>
-                <select
+                <SearchableSelect
                   id="program"
                   name="program"
                   value={formData.program}
                   onChange={handleChange}
-                  className={errors.program ? 'input-error' : ''}
-                >
-                  <option value="">Select a program</option>
-                  {PROGRAMS.map((program) => (
-                    <option key={program.value} value={program.value}>
-                      {program.label}
-                    </option>
-                  ))}
-                </select>
+                  options={PROGRAMS}
+                  placeholder="Select a program"
+                  hasError={Boolean(errors.program)}
+                />
                 <div className={`error-message ${errors.program ? 'show' : ''}`}>
                   {errors.program || 'Please select an option'}
                 </div>
 
                 {/* 3. MAJOR */}
                 <label htmlFor="major">Major</label>
-                <select
+                <SearchableSelect
                   id="major"
                   name="major"
                   value={formData.major}
                   onChange={handleChange}
-                  className={errors.major ? 'input-error' : ''}
-                  disabled={catalogsLoading || !formData.faculty || majorsLoading}
-                >
-                  <option value="">
-                    {catalogsLoading || majorsLoading
+                  options={catalogs.majors}
+                  placeholder={
+                    catalogsLoading || majorsLoading
                       ? 'Loading majors…'
                       : formData.faculty
                         ? 'Select a major'
-                        : 'Select a faculty first'}
-                  </option>
-                  {catalogs.majors.map((major) => (
-                    <option key={major.value} value={major.value}>
-                      {major.label}
-                    </option>
-                  ))}
-                </select>
+                        : 'Select a faculty first'
+                  }
+                  hasError={Boolean(errors.major)}
+                  disabled={catalogsLoading || !formData.faculty || majorsLoading}
+                />
                 <div className={`error-message ${errors.major ? 'show' : ''}`}>
                   {errors.major || 'Please select an option'}
                 </div>
