@@ -27,11 +27,13 @@ const SPLIT_PATHS = [
 
 export default function MultiverseTimeline() {
   const [active, setActive] = useState(null);
+  const [toastOpen, setToastOpen] = useState(false);
   const [gridBox, setGridBox] = useState({ w: 0, h: 0, cardH: 0, gap: 0 });
   const gridRef = useRef(null);
   const trackRef = useRef(null);
   const fillRef = useRef(null);
   const splitRef = useRef(null);
+  const toastTimerRef = useRef(null);
 
   // Measure the majors grid so the branch paths can land exactly on each card.
   useEffect(() => {
@@ -129,7 +131,24 @@ export default function MultiverseTimeline() {
     };
   }, []);
 
-  const handleClick = (i) => setActive((cur) => (cur === i ? null : i));
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const showToast = () => {
+    setToastOpen(true);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      setToastOpen(false);
+    }, 3500);
+  };
+
+  const handleClick = (i) => {
+    setActive((cur) => (cur === i ? null : i));
+    showToast();
+  };
 
   // Branch paths fan out of the active node and land on the top-centre of each card.
   const mid = gridBox.w / 2;
@@ -452,6 +471,26 @@ export default function MultiverseTimeline() {
               ))}
             </svg>
           </div>
+        </div>
+      </div>
+
+      {/* Scroll-hint toast shown when clicking a major */}
+      <div
+        role="status"
+        aria-live="polite"
+        className={`pointer-events-none fixed bottom-6 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          toastOpen ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
+        }`}
+      >
+        <div className="flex items-center gap-2.5 rounded-full border border-crimson/55 bg-void/90 px-4 py-2.5 text-sm font-medium text-white shadow-[0_0_24px_rgba(215,31,47,0.35)] backdrop-blur-md">
+          <span
+            aria-hidden="true"
+            className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center"
+          >
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-crimson opacity-75" />
+            <span className="relative inline-flex h-2 w-2 animate-pulse rounded-full bg-crimson shadow-[0_0_8px_#ef4444]" />
+          </span>
+          <span>Keep scrolling to reach your opportunity</span>
         </div>
       </div>
     </section>

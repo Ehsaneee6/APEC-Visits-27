@@ -170,12 +170,52 @@ function Scale({ field, label, value, onPick }) {
 }
 
 export default function FeedbackPage() {
-  const [answers, setAnswers] = useState(EMPTY);
+  const [answers, setAnswers] = useState(() => ({
+    ...EMPTY,
+    ...readCache(FEEDBACK_CACHE_KEY),
+  }));
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [sent, setSent] = useState(false);
   const thanksRef = useRef(null);
+  const leftLaserRef = useRef(null);
+  const rightLaserRef = useRef(null);
+
+  useEffect(() => {
+    if (sent) return;
+    writeCache(FEEDBACK_CACHE_KEY, answers);
+  }, [answers, sent]);
+
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const ratio = reduced.matches ? 1 : Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const scale = (0.18 + ratio * 0.82).toFixed(4);
+      if (leftLaserRef.current) leftLaserRef.current.style.transform = `scaleY(${scale})`;
+      if (rightLaserRef.current) rightLaserRef.current.style.transform = `scaleY(${scale})`;
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    reduced.addEventListener('change', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      reduced.removeEventListener('change', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [sent]);
 
   const availableMembers = answers.team ? MEMBERS_BY_TEAM[answers.team] || [] : [];
   const missing = REQUIRED.filter((key) => !answers[key]);
@@ -233,6 +273,7 @@ export default function FeedbackPage() {
         throw new Error(data?.message || `Request failed with status ${response.status}`);
       }
 
+      clearCache(FEEDBACK_CACHE_KEY);
       setSent(true);
     } catch (error) {
       setSubmitError(error.message || 'Could not send feedback. Please try again.');
@@ -272,8 +313,8 @@ export default function FeedbackPage() {
       <div className="fb-grid-floor" aria-hidden="true" />
       <div className="fb-grid-ceil" aria-hidden="true" />
       <div className="fb-scanlines" aria-hidden="true" />
-      <div className="fb-laser fb-laser-left" aria-hidden="true" />
-      <div className="fb-laser fb-laser-right" aria-hidden="true" />
+      <div ref={leftLaserRef} className="fb-laser fb-laser-left" aria-hidden="true" />
+      <div ref={rightLaserRef} className="fb-laser fb-laser-right" aria-hidden="true" />
 
       <header className="fb-nav">
         <a className="fb-brand" href={APEC_URL} target="_blank" rel="noopener noreferrer" aria-label="APEC website">
@@ -342,45 +383,31 @@ export default function FeedbackPage() {
                 hint="Pick your team first, then choose your name from that team."
                 err={err('team', 'Choose a team first.') || err('member', 'Choose a member to continue.')}
               >
-                <div className="fb-select-wrap" style={{ marginBottom: '12px' }}>
-                  <select
-                    className="fb-select"
+                <div style={{ marginBottom: '12px' }}>
+                  <SearchableSelect
                     id="team"
-                    aria-label="Team"
+                    name="team"
+                    ariaLabel="Team"
+                    variant="feedback"
                     value={answers.team}
                     onChange={(e) => handleTeamChange(e.target.value)}
-                  >
-                    <option value="" disabled hidden>
-                      Choose a team
-                    </option>
-                    {TEAMS.map((team) => (
-                      <option key={team} value={team}>
-                        {team}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="fb-select-caret" aria-hidden="true" />
+                    options={TEAMS.map((team) => ({ value: team, label: team }))}
+                    placeholder="Choose a team"
+                  />
                 </div>
 
-                <div className="fb-select-wrap">
-                  <select
-                    className="fb-select"
+                <div>
+                  <SearchableSelect
                     id="member"
-                    aria-label="Ushering member name"
+                    name="member"
+                    ariaLabel="Ushering member name"
+                    variant="feedback"
                     value={answers.member}
                     disabled={!answers.team}
                     onChange={(e) => setField('member', e.target.value)}
-                  >
-                    <option value="" disabled hidden>
-                      {answers.team ? `Choose a member from ${answers.team}` : 'Select a team first'}
-                    </option>
-                    {availableMembers.map((m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="fb-select-caret" aria-hidden="true" />
+                    options={availableMembers.map((m) => ({ value: m, label: m }))}
+                    placeholder={answers.team ? `Choose a member from ${answers.team}` : 'Select a team first'}
+                  />
                 </div>
               </Section>
 

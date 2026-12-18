@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar.jsx";
 import Hero from "./components/Hero.jsx";
 import MultiverseTimeline from "./components/MultiverseTimeline.jsx";
@@ -31,18 +32,41 @@ function HomePage() {
   );
 }
 
-export default function App() {
-  const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, [pathname, hash]);
+
+  return null;
+}
+
+function AppRoutes() {
+  const location = useLocation();
 
   return (
-    <BrowserRouter basename={basename}>
-      <Routes>
+    <div key={location.pathname} className="page-transition">
+      <Routes location={location}>
         <Route path="/" element={<HomePage />} />
         <Route path="/apply" element={<SiteLayout><ApplyPage /></SiteLayout>} />
         <Route path="/choose" element={<SiteLayout><ChoosePage /></SiteLayout>} />
         <Route path="/feedback" element={<FeedbackPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+    </div>
+  );
+}
+
+export default function App() {
+  const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
+
+  return (
+    <BrowserRouter basename={basename}>
+      <ScrollToTop />
+      <AppRoutes />
     </BrowserRouter>
   );
 }

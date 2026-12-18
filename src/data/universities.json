@@ -1,0 +1,242 @@
+[
+  {
+    "id": 1,
+    "name": "Cairo University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 2,
+    "name": "Alexandria University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 3,
+    "name": "Ain Shams University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 4,
+    "name": "Assiut University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 5,
+    "name": "Mansoura University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 6,
+    "name": "Tanta University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 7,
+    "name": "Helwan University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 8,
+    "name": "Zagazig University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 9,
+    "name": "Minia University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 10,
+    "name": "Menoufia University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 11,
+    "name": "Suez Canal University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 12,
+    "name": "South Valley University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 13,
+    "name": "Beni Suef University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 14,
+    "name": "Fayoum University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 15,
+    "name": "Benha University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 16,
+    "name": "Kafr El Sheikh University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 17,
+    "name": "Sohag University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 18,
+    "name": "Port Said University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 19,
+    "name": "Damanhour University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 20,
+    "name": "Aswan University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 21,
+    "name": "New Valley University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 22,
+    "name": "October 6 University (O6U)",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 101,
+    "name": "American University in Cairo (AUC)",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 102,
+    "name": "German University in Cairo (GUC)",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 103,
+    "name": "British University in Egypt (BUE)",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 104,
+    "name": "Misr International University (MIU)",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 105,
+    "name": "Misr University for Science and Technology (MUST)",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 106,
+    "name": "Future University in Egypt (FUE)",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 107,
+    "name": "Nile University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 108,
+    "name": "Zewail City of Science and Technology",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 109,
+    "name": "Egypt-Japan University of Science and Technology (E-JUST)",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 110,
+    "name": "Galala University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 111,
+    "name": "King Salman International University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 112,
+    "name": "Al Alamein International University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 113,
+    "name": "Pharos University in Alexandria",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 114,
+    "name": "Badr University in Cairo (BUC)",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 115,
+    "name": "Ahram Canadian University (ACU)",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 116,
+    "name": "Egyptian Russian University",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 117,
+    "name": "Canadian International College",
+    "created_at": "2025-12-04 20:13:03",
+    "updated_at": "2025-12-04 20:13:03"
+  },
+  {
+    "id": 118,
+    "name": "Al Azhar University",
+    "created_at": "2025-12-15 12:00:00",
+    "updated_at": "2025-12-15 12:00:00"
+  }
+]

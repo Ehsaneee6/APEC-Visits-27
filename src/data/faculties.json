@@ -1,0 +1,128 @@
+[
+  {
+    "id": 1,
+    "name": "Faculty of Medicine",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 2,
+    "name": "Faculty of Pharmacy",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 3,
+    "name": "Faculty of Dentistry",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 4,
+    "name": "Faculty of Physical Therapy",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 5,
+    "name": "Faculty of Veterinary Medicine",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 6,
+    "name": "Faculty of Nursing",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 10,
+    "name": "Faculty of Engineering",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 11,
+    "name": "Faculty of Computers and Artificial Intelligence",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 12,
+    "name": "Faculty of Science",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 13,
+    "name": "Faculty of Agriculture",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 20,
+    "name": "Faculty of Commerce / Business",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 21,
+    "name": "Faculty of Law",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 22,
+    "name": "Faculty of Arts",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 23,
+    "name": "Faculty of Al-Alsun (Languages)",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 24,
+    "name": "Faculty of Mass Communication",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 25,
+    "name": "Faculty of Archaeology",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 26,
+    "name": "Faculty of Tourism and Hotels",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 27,
+    "name": "Faculty of Fine Arts",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 28,
+    "name": "Faculty of Applied Arts",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 29,
+    "name": "Faculty of Dar Al-Uloom",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  },
+  {
+    "id": 30,
+    "name": "Faculty of Sports Education",
+    "created_at": "2025-12-04 20:18:32",
+    "updated_at": "2025-12-04 20:18:32"
+  }
+]
