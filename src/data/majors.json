@@ -1,0 +1,567 @@
+[
+  {
+    "id": 400,
+    "name": "Basic Sciences (PT)",
+    "faculty_id": 4
+  },
+  {
+    "id": 999,
+    "name": "Freshman/Preparatory Year",
+    "faculty_id": 10
+  },
+  {
+    "id": 1000,
+    "name": "Civil Engineering",
+    "faculty_id": 10
+  },
+  {
+    "id": 1001,
+    "name": "Architectural Engineering",
+    "faculty_id": 10
+  },
+  {
+    "id": 1002,
+    "name": "Mechanical Power Engineering",
+    "faculty_id": 10
+  },
+  {
+    "id": 1003,
+    "name": "Production and Design Mechanical Engineering",
+    "faculty_id": 10
+  },
+  {
+    "id": 1004,
+    "name": "Automotive Engineering",
+    "faculty_id": 10
+  },
+  {
+    "id": 1005,
+    "name": "Electrical Power and Machines",
+    "faculty_id": 10
+  },
+  {
+    "id": 1006,
+    "name": "Electronics and Communications Engineering",
+    "faculty_id": 10
+  },
+  {
+    "id": 1007,
+    "name": "Computer and Systems Engineering",
+    "faculty_id": 10
+  },
+  {
+    "id": 1008,
+    "name": "Mechatronics Engineering",
+    "faculty_id": 10
+  },
+  {
+    "id": 1009,
+    "name": "Biomedical Engineering",
+    "faculty_id": 10
+  },
+  {
+    "id": 1010,
+    "name": "Petroleum and Mining Engineering",
+    "faculty_id": 10
+  },
+  {
+    "id": 1011,
+    "name": "Chemical Engineering",
+    "faculty_id": 10
+  },
+  {
+    "id": 1012,
+    "name": "Nuclear and Radiation Engineering",
+    "faculty_id": 10
+  },
+  {
+    "id": 1013,
+    "name": "Aerospace Engineering",
+    "faculty_id": 10
+  },
+  {
+    "id": 1014,
+    "name": "Marine Engineering and Naval Architecture",
+    "faculty_id": 10
+  },
+  {
+    "id": 1015,
+    "name": "Urban Planning",
+    "faculty_id": 10
+  },
+  {
+    "id": 1016,
+    "name": "Energy and Renewable Energy (Credit)",
+    "faculty_id": 10
+  },
+  {
+    "id": 1017,
+    "name": "Construction Engineering (Credit)",
+    "faculty_id": 10
+  },
+  {
+    "id": 1100,
+    "name": "Computer Science (CS)",
+    "faculty_id": 11
+  },
+  {
+    "id": 1101,
+    "name": "Information Systems (IS)",
+    "faculty_id": 11
+  },
+  {
+    "id": 1102,
+    "name": "Information Technology (IT)",
+    "faculty_id": 11
+  },
+  {
+    "id": 1103,
+    "name": "Artificial Intelligence (AI)",
+    "faculty_id": 11
+  },
+  {
+    "id": 1104,
+    "name": "Decision Support Systems (DSS)",
+    "faculty_id": 11
+  },
+  {
+    "id": 1105,
+    "name": "Cybersecurity",
+    "faculty_id": 11
+  },
+  {
+    "id": 1106,
+    "name": "Data Science and Big Data",
+    "faculty_id": 11
+  },
+  {
+    "id": 1107,
+    "name": "Software Engineering",
+    "faculty_id": 11
+  },
+  {
+    "id": 1108,
+    "name": "Bioinformatics",
+    "faculty_id": 11
+  },
+  {
+    "id": 1109,
+    "name": "Robotics and Intelligent Systems",
+    "faculty_id": 11
+  },
+  {
+    "id": 1200,
+    "name": "Mathematics",
+    "faculty_id": 12
+  },
+  {
+    "id": 1201,
+    "name": "Physics",
+    "faculty_id": 12
+  },
+  {
+    "id": 1202,
+    "name": "Chemistry",
+    "faculty_id": 12
+  },
+  {
+    "id": 1203,
+    "name": "Geology",
+    "faculty_id": 12
+  },
+  {
+    "id": 1204,
+    "name": "Botany",
+    "faculty_id": 12
+  },
+  {
+    "id": 1205,
+    "name": "Zoology",
+    "faculty_id": 12
+  },
+  {
+    "id": 1206,
+    "name": "Entomology",
+    "faculty_id": 12
+  },
+  {
+    "id": 1207,
+    "name": "Microbiology",
+    "faculty_id": 12
+  },
+  {
+    "id": 1208,
+    "name": "Biochemistry",
+    "faculty_id": 12
+  },
+  {
+    "id": 1209,
+    "name": "Biophysics",
+    "faculty_id": 12
+  },
+  {
+    "id": 1210,
+    "name": "Astronomy and Space Science",
+    "faculty_id": 12
+  },
+  {
+    "id": 1211,
+    "name": "Computer Science (Science Faculty)",
+    "faculty_id": 12
+  },
+  {
+    "id": 1212,
+    "name": "Petroleum Geology",
+    "faculty_id": 12
+  },
+  {
+    "id": 1300,
+    "name": "Plant Production (Crops / Horticulture)",
+    "faculty_id": 13
+  },
+  {
+    "id": 1301,
+    "name": "Animal Production",
+    "faculty_id": 13
+  },
+  {
+    "id": 1302,
+    "name": "Food Science and Technology",
+    "faculty_id": 13
+  },
+  {
+    "id": 1303,
+    "name": "Agricultural Economics",
+    "faculty_id": 13
+  },
+  {
+    "id": 1304,
+    "name": "Agricultural Engineering",
+    "faculty_id": 13
+  },
+  {
+    "id": 1305,
+    "name": "Plant Protection (Pesticides / Insects)",
+    "faculty_id": 13
+  },
+  {
+    "id": 1306,
+    "name": "Soil and Water Science",
+    "faculty_id": 13
+  },
+  {
+    "id": 1307,
+    "name": "Biotechnology (Agriculture)",
+    "faculty_id": 13
+  },
+  {
+    "id": 2000,
+    "name": "Accounting",
+    "faculty_id": 20
+  },
+  {
+    "id": 2001,
+    "name": "Business Administration",
+    "faculty_id": 20
+  },
+  {
+    "id": 2002,
+    "name": "Economics",
+    "faculty_id": 20
+  },
+  {
+    "id": 2003,
+    "name": "Public Finance and Customs",
+    "faculty_id": 20
+  },
+  {
+    "id": 2004,
+    "name": "Applied Statistics and Insurance",
+    "faculty_id": 20
+  },
+  {
+    "id": 2005,
+    "name": "Management Information Systems (MIS)",
+    "faculty_id": 20
+  },
+  {
+    "id": 2006,
+    "name": "Foreign Trade",
+    "faculty_id": 20
+  },
+  {
+    "id": 2007,
+    "name": "Marketing (Credit)",
+    "faculty_id": 20
+  },
+  {
+    "id": 2008,
+    "name": "Finance and Investment (Credit)",
+    "faculty_id": 20
+  },
+  {
+    "id": 2100,
+    "name": "Public Law",
+    "faculty_id": 21
+  },
+  {
+    "id": 2101,
+    "name": "Private Law",
+    "faculty_id": 21
+  },
+  {
+    "id": 2102,
+    "name": "Islamic Law (Sharia) - Law Dept",
+    "faculty_id": 21
+  },
+  {
+    "id": 2103,
+    "name": "Criminal Law",
+    "faculty_id": 21
+  },
+  {
+    "id": 2104,
+    "name": "International Law",
+    "faculty_id": 21
+  },
+  {
+    "id": 2105,
+    "name": "English Section Law",
+    "faculty_id": 21
+  },
+  {
+    "id": 2106,
+    "name": "French Section Law",
+    "faculty_id": 21
+  },
+  {
+    "id": 2300,
+    "name": "English Department",
+    "faculty_id": 23
+  },
+  {
+    "id": 2301,
+    "name": "French Department",
+    "faculty_id": 23
+  },
+  {
+    "id": 2302,
+    "name": "German Department",
+    "faculty_id": 23
+  },
+  {
+    "id": 2303,
+    "name": "Spanish Department",
+    "faculty_id": 23
+  },
+  {
+    "id": 2304,
+    "name": "Italian Department",
+    "faculty_id": 23
+  },
+  {
+    "id": 2305,
+    "name": "Russian Department",
+    "faculty_id": 23
+  },
+  {
+    "id": 2306,
+    "name": "Chinese Department",
+    "faculty_id": 23
+  },
+  {
+    "id": 2307,
+    "name": "Japanese Department",
+    "faculty_id": 23
+  },
+  {
+    "id": 2308,
+    "name": "Korean Department",
+    "faculty_id": 23
+  },
+  {
+    "id": 2309,
+    "name": "Turkish Department",
+    "faculty_id": 23
+  },
+  {
+    "id": 2400,
+    "name": "Journalism",
+    "faculty_id": 24
+  },
+  {
+    "id": 2401,
+    "name": "Radio and Television",
+    "faculty_id": 24
+  },
+  {
+    "id": 2402,
+    "name": "Public Relations and Advertising",
+    "faculty_id": 24
+  },
+  {
+    "id": 2403,
+    "name": "English Section Mass Comm",
+    "faculty_id": 24
+  },
+  {
+    "id": 2500,
+    "name": "Egyptology",
+    "faculty_id": 25
+  },
+  {
+    "id": 2501,
+    "name": "Islamic Archaeology",
+    "faculty_id": 25
+  },
+  {
+    "id": 2502,
+    "name": "Restoration and Conservation",
+    "faculty_id": 25
+  },
+  {
+    "id": 2503,
+    "name": "Greco-Roman Archaeology",
+    "faculty_id": 25
+  },
+  {
+    "id": 2600,
+    "name": "Tourism Studies",
+    "faculty_id": 26
+  },
+  {
+    "id": 2601,
+    "name": "Hotel Management",
+    "faculty_id": 26
+  },
+  {
+    "id": 2602,
+    "name": "Tourism Guidance",
+    "faculty_id": 26
+  },
+  {
+    "id": 2700,
+    "name": "Architecture",
+    "faculty_id": 27
+  },
+  {
+    "id": 2701,
+    "name": "Decor / Interior Architecture",
+    "faculty_id": 27
+  },
+  {
+    "id": 2702,
+    "name": "Graphics",
+    "faculty_id": 27
+  },
+  {
+    "id": 2703,
+    "name": "Sculpture",
+    "faculty_id": 27
+  },
+  {
+    "id": 2704,
+    "name": "Painting",
+    "faculty_id": 27
+  },
+  {
+    "id": 2800,
+    "name": "Interior Design and Furniture",
+    "faculty_id": 28
+  },
+  {
+    "id": 2801,
+    "name": "Advertising",
+    "faculty_id": 28
+  },
+  {
+    "id": 2802,
+    "name": "Industrial Design",
+    "faculty_id": 28
+  },
+  {
+    "id": 2803,
+    "name": "Fashion Design",
+    "faculty_id": 28
+  },
+  {
+    "id": 2804,
+    "name": "Textile Printing and Dyeing",
+    "faculty_id": 28
+  },
+  {
+    "id": 2805,
+    "name": "Photography, Cinema and TV",
+    "faculty_id": 28
+  },
+  {
+    "id": 2806,
+    "name": "Ceramics",
+    "faculty_id": 28
+  },
+  {
+    "id": 2807,
+    "name": "Glass",
+    "faculty_id": 28
+  },
+  {
+    "id": 2808,
+    "name": "Metal Products and Jewelry",
+    "faculty_id": 28
+  },
+  {
+    "id": 2900,
+    "name": "Grammar and Prosody",
+    "faculty_id": 29
+  },
+  {
+    "id": 2901,
+    "name": "Literary Studies",
+    "faculty_id": 29
+  },
+  {
+    "id": 2902,
+    "name": "Rhetoric and Criticism",
+    "faculty_id": 29
+  },
+  {
+    "id": 2903,
+    "name": "Islamic Law (Sharia) - Dar Al-Uloom",
+    "faculty_id": 29
+  },
+  {
+    "id": 2904,
+    "name": "Islamic Philosophy",
+    "faculty_id": 29
+  },
+  {
+    "id": 2905,
+    "name": "Islamic History",
+    "faculty_id": 29
+  },
+  {
+    "id": 3000,
+    "name": "Sports Training",
+    "faculty_id": 30
+  },
+  {
+    "id": 3001,
+    "name": "Sports Management",
+    "faculty_id": 30
+  },
+  {
+    "id": 3002,
+    "name": "Teaching Methodologies",
+    "faculty_id": 30
+  },
+  {
+    "id": 3003,
+    "name": "Sports Psychology",
+    "faculty_id": 30
+  },
+  {
+    "id": 3004,
+    "name": "Kinesiology",
+    "faculty_id": 30
+  }
+]

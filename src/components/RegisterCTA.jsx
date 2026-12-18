@@ -25,7 +25,7 @@ export default function RegisterCTA() {
                 Cross into the field
               </h2>
               <p className="mx-auto mt-5 max-w-xl text-base leading-snug text-white/70 sm:text-xl">
-                Four majors, twelve specialties, one visit. Register for the APEC Visits edition and
+                Four majors, thirteen specialties, one visit. Register for the APEC Visits edition and
                 take your engineering career out of the classroom.
               </p>
               <Link

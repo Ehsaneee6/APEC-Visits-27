@@ -1,11 +1,103 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import './ApplyPage.css';
+import SearchableSelect from '@/components/ui/SearchableSelect.jsx';
+import {
+  APPLY_CACHE_KEY,
+  readCache,
+  writeCache,
+} from '@/lib/progressCache.js';
 import applyOptionsData from '@/data/apply-options.json';
 import majorsData from '@/data/majors.json';
+import {
+  isValidEmail,
+  isValidName,
+  isValidNationalId,
+  isValidPhone,
+  sanitizeDigits,
+  sanitizeName,
+} from '@/lib/validators.js';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/+$/, '');
 const ONE_TO_GO_SOUND = `${import.meta.env.BASE_URL}sounds/one-to-go.mp3`;
+
+const APEC_CREW_MEMBERS = [
+  'HR 1',
+  'HR 2',
+  'HR 3',
+  'HR 4',
+  'HR 5',
+  'HR 6',
+  'HR 7',
+  'HR 8',
+
+  // IT
+  'IT 1',
+  'IT 2',
+  'IT 3',
+  'IT 4',
+  'IT 5',
+  'IT 6',
+  'IT 7',
+  'IT 8',
+  'IT 9',
+
+  // FR
+  'FR 1',
+  'FR 2',
+  'FR 3',
+  'FR 4',
+  'FR 5',
+  'FR 6',
+  'FR 7',
+  'FR 8',
+  'FR 9',
+  'FR 10',
+  'FR 11',
+  'FR 12',
+
+  // PR
+  'PR 1',
+  'PR 2',
+  'PR 3',
+  'PR 4',
+  'PR 5',
+  'PR 6',
+  'PR 7',
+
+  // MM
+  'MM 1',
+  'MM 2',
+  'MM 3',
+  'MM 4',
+  'MM 5',
+  'MM 6',
+
+  // PM
+  'PM 1',
+  'PM 2',
+  'PM 3',
+  'PM 4',
+  'PM 5',
+  'PM 6',
+  'PM 7',
+  'PM 8',
+
+  // LP
+  'LP 1',
+  'LP 2',
+  'LP 3',
+  'LP 4',
+  'LP 5',
+  'LP 6',
+  'LP 7',
+  'LP 8',
+];
+
+const CREW_OPTIONS = APEC_CREW_MEMBERS.map((member) => ({
+  value: member,
+  label: member,
+}));
 
 // The API returns { data: [{ id, name, ... }] }; keep IDs as form values.
 function normalizeOptions(data) {
@@ -27,6 +119,11 @@ const FALLBACK_FACULTIES = normalizeOptions(applyOptionsData.fallbackFaculties);
 
 const FALLBACK_MAJORS = normalizeOptions(majorsData);
 
+const ENGINEERING_FACULTY_ID = '10';
+const AHLIA_PROGRAM = 'ahlia';
+const AHLIA_MAJORS = normalizeOptions(applyOptionsData.ahliaMajors);
+const AHLIA_YEAR_IDS = ['1', '2'];
+
 const CATALOG_ENDPOINTS = {
   years: { path: 'years', fallback: FALLBACK_YEARS },
   universities: { path: 'universities', fallback: FALLBACK_UNIVERSITIES },
@@ -34,7 +131,7 @@ const CATALOG_ENDPOINTS = {
 };
 
 async function fetchCatalog(path, signal) {
-  const response = await fetch(`${API_BASE_URL}/api/${path}`, { signal });
+  const response = await fetch(`${API_BASE_URL}/api/${path.replace(/^\/+/, '')}`, { signal });
   if (!response.ok) {
     throw new Error(`Request failed (${response.status})`);
   }
@@ -76,21 +173,31 @@ async function fetchVisits({ facultyId, yearId, majorId }) {
 export default function ApplyPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const cachedProgress = readCache(APPLY_CACHE_KEY);
+  const shouldResumeChoose =
+    !location.state?.submitted &&
+    !location.state?.fromChoose &&
+    cachedProgress?.step === 'choose' &&
+    Boolean(cachedProgress?.formData) &&
+    Array.isArray(cachedProgress?.availableCompanies);
+
   const [formData, setFormData] = useState(() => ({
     name: '',
     email: '',
     phone: '',
-    universityCode: '',
+    nationalId: '',
     university: '',
     faculty: '',
     year: '',
     program: '',
     major: '',
+    referred_by: '',
+    ...cachedProgress?.formData,
     ...location.state?.formData,
   }));
 
   const [errors, setErrors] = useState({});
-  const [submitted] = useState(Boolean(location.state?.submitted));
+  const [submitted, setSubmitted] = useState(Boolean(location.state?.submitted));
   const audioRef = useRef(null);
   const [catalogs, setCatalogs] = useState({
     years: FALLBACK_YEARS,
@@ -103,6 +210,28 @@ export default function ApplyPage() {
   const [majorsLoading, setMajorsLoading] = useState(false);
   const [visitsLoading, setVisitsLoading] = useState(false);
   const [visitLoadError, setVisitLoadError] = useState('');
+
+  useEffect(() => {
+    if (location.state?.submitted) {
+      setSubmitted(true);
+    }
+  }, [location.state?.submitted]);
+
+  useEffect(() => {
+    if (shouldResumeChoose) {
+      navigate('/choose', { replace: true });
+    }
+  }, [shouldResumeChoose, navigate]);
+
+  useEffect(() => {
+    if (submitted || shouldResumeChoose) return;
+    const prev = readCache(APPLY_CACHE_KEY);
+    writeCache(APPLY_CACHE_KEY, {
+      ...prev,
+      formData,
+      step: 'apply',
+    });
+  }, [formData, submitted, shouldResumeChoose]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -168,6 +297,14 @@ export default function ApplyPage() {
     return () => controller.abort();
   }, [formData.faculty]);
 
+  const useAhliaMajors =
+    formData.program === AHLIA_PROGRAM && String(formData.faculty) === ENGINEERING_FACULTY_ID;
+  const majorOptions = useAhliaMajors ? AHLIA_MAJORS : catalogs.majors;
+  const yearOptions =
+    formData.program === AHLIA_PROGRAM
+      ? catalogs.years.filter((option) => AHLIA_YEAR_IDS.includes(String(option.value)))
+      : catalogs.years;
+
   const playThanosSound = () => {
     const audio = audioRef.current || new Audio(ONE_TO_GO_SOUND);
     audio.currentTime = 0;
@@ -178,18 +315,32 @@ export default function ApplyPage() {
   };
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-      ...(name === 'faculty' ? { major: '' } : {}),
-    }));
+    const { name } = e.target;
+    let { value } = e.target;
 
-    if (errors[name] || (name === 'faculty' && errors.major)) {
+    if (name === 'name') value = sanitizeName(value);
+    if (name === 'phone') value = sanitizeDigits(value, 11);
+    if (name === 'nationalId') value = sanitizeDigits(value, 14);
+
+    const resetsMajor = name === 'faculty' || name === 'program';
+
+    setFormData((prev) => {
+      const resetsYear =
+        name === 'program' && value === AHLIA_PROGRAM && prev.year && !AHLIA_YEAR_IDS.includes(String(prev.year));
+
+      return {
+        ...prev,
+        [name]: value,
+        ...(resetsMajor ? { major: '' } : {}),
+        ...(resetsYear ? { year: '' } : {}),
+      };
+    });
+
+    if (errors[name] || (resetsMajor && errors.major)) {
       setErrors((prev) => ({
         ...prev,
         [name]: '',
-        ...(name === 'faculty' ? { major: '' } : {}),
+        ...(resetsMajor ? { major: '' } : {}),
       }));
     }
   };
@@ -197,19 +348,20 @@ export default function ApplyPage() {
   const validateProfile = () => {
     const nextErrors = {};
 
-    if (!formData.name.trim()) nextErrors.name = 'Please enter your name!';
-    if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+    if (!isValidName(formData.name)) nextErrors.name = 'Please enter a valid name (letters only)!';
+    if (!isValidEmail(formData.email)) {
       nextErrors.email = 'Please enter a valid email!';
-    }
-    if (!/^01[0125]\d{8}$/.test(formData.phone.trim())) {
-      nextErrors.phone = 'Please enter a valid 11-digit phone number!';
-    }
-    if (formData.email.trim().toLowerCase().endsWith('.edu') || formData.email.trim().toLowerCase().includes('.edu.')) {
+    } else if (
+      formData.email.trim().toLowerCase().endsWith('.edu') ||
+      formData.email.trim().toLowerCase().includes('.edu.')
+    ) {
       nextErrors.email = 'University .edu email addresses are not accepted';
     }
-    if (!formData.universityCode.trim()) nextErrors.universityCode = 'Please enter your university code';
-    else if (formData.universityCode.trim().length > 50) {
-      nextErrors.universityCode = 'University code must be 50 characters or fewer';
+    if (!isValidPhone(formData.phone)) {
+      nextErrors.phone = 'Phone number must be exactly 11 digits (e.g. 01012345678)';
+    }
+    if (!isValidNationalId(formData.nationalId)) {
+      nextErrors.nationalId = 'Please enter a valid 14-digit National ID';
     }
     if (!formData.university) nextErrors.university = 'Please select your university';
     if (!formData.faculty) nextErrors.faculty = 'Please select your faculty';
@@ -231,6 +383,11 @@ export default function ApplyPage() {
         facultyId: formData.faculty,
         yearId: formData.year,
         majorId: formData.major,
+      });
+      writeCache(APPLY_CACHE_KEY, {
+        formData,
+        availableCompanies,
+        step: 'choose',
       });
       navigate('/choose', { state: { formData, availableCompanies } });
     } catch (error) {
@@ -316,6 +473,8 @@ export default function ApplyPage() {
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
+                  maxLength={255}
+                  autoComplete="name"
                   className={errors.name ? 'input-error' : ''}
                 />
                 <div className={`error-message ${errors.name ? 'show' : ''}`}>
@@ -325,6 +484,7 @@ export default function ApplyPage() {
                 <label htmlFor="email">Email</label>
                 <input
                   type="email"
+                  inputMode="email"
                   id="email"
                   name="email"
                   value={formData.email}
@@ -338,138 +498,129 @@ export default function ApplyPage() {
                 <label htmlFor="phone">Phone</label>
                 <input
                   type="tel"
+                  inputMode="numeric"
                   id="phone"
                   name="phone"
+                  maxLength={11}
                   placeholder="01234567890"
                   value={formData.phone}
                   onChange={handleChange}
                   className={errors.phone ? 'input-error' : ''}
                 />
                 <div className={`error-message ${errors.phone ? 'show' : ''}`}>
-                  {errors.phone || 'Please enter valid phone number!'}
+                  {errors.phone || 'Please enter a valid 11-digit phone number!'}
                 </div>
 
-                <label htmlFor="universityCode">University code</label>
+                <label htmlFor="nationalId">National ID</label>
                 <input
                   type="text"
-                  id="universityCode"
-                  name="universityCode"
-                  value={formData.universityCode}
+                  inputMode="numeric"
+                  id="nationalId"
+                  name="nationalId"
+                  value={formData.nationalId}
                   onChange={handleChange}
-                  maxLength={50}
-                  className={errors.universityCode ? 'input-error' : ''}
+                  maxLength={14}
+                  placeholder="14-digit National ID"
+                  className={errors.nationalId ? 'input-error' : ''}
                 />
-                <div className={`error-message ${errors.universityCode ? 'show' : ''}`}>
-                  {errors.universityCode || 'Please enter your university code'}
+                <div className={`error-message ${errors.nationalId ? 'show' : ''}`}>
+                  {errors.nationalId || 'Please enter your 14-digit National ID'}
                 </div>
 
-              <label htmlFor="university">University</label>
-              <select
-                id="university"
-                name="university"
-                value={formData.university}
-                onChange={handleChange}
-                className={errors.university ? "input-error" : ""}
-                disabled={catalogsLoading}
-              >
-                <option value="">{catalogsLoading ? 'Loading universities…' : 'Select a university'}</option>
-                {catalogs.universities.map((university) => (
-                  <option key={university.value} value={university.value}>
-                    {university.label}
-                  </option>
-                ))}
-              </select>
-              <div className={`error-message ${errors.university ? "show" : ""}`}>
-                {errors.university || "Please select an option"}
-              </div>
+                <label htmlFor="university">University</label>
+                <SearchableSelect
+                  id="university"
+                  name="university"
+                  value={formData.university}
+                  onChange={handleChange}
+                  options={catalogs.universities}
+                  placeholder={catalogsLoading ? 'Loading universities…' : 'Select a university'}
+                  hasError={Boolean(errors.university)}
+                  disabled={catalogsLoading}
+                />
+                <div className={`error-message ${errors.university ? "show" : ""}`}>
+                  {errors.university || "Please select an option"}
+                </div>
 
-              <label htmlFor="faculty">Faculty</label>
-              <select
-                id="faculty"
-                name="faculty"
-                value={formData.faculty}
-                onChange={handleChange}
-                className={errors.faculty ? "input-error" : ""}
-                disabled={catalogsLoading}
-              >
-                <option value="">{catalogsLoading ? 'Loading faculties…' : 'Select a faculty'}</option>
-                {catalogs.faculties.map((faculty) => (
-                  <option key={faculty.value} value={faculty.value}>
-                    {faculty.label}
-                  </option>
-                ))}
-              </select>
-              <div className={`error-message ${errors.faculty ? "show" : ""}`}>
-                {errors.faculty || "Please select an option"}
-              </div>
+                <label htmlFor="faculty">Faculty</label>
+                <SearchableSelect
+                  id="faculty"
+                  name="faculty"
+                  value={formData.faculty}
+                  onChange={handleChange}
+                  options={catalogs.faculties}
+                  placeholder={catalogsLoading ? 'Loading faculties…' : 'Select a faculty'}
+                  hasError={Boolean(errors.faculty)}
+                  disabled={catalogsLoading}
+                />
+                <div className={`error-message ${errors.faculty ? "show" : ""}`}>
+                  {errors.faculty || "Please select an option"}
+                </div>
 
                 {/* 1. YEAR */}
                 <label htmlFor="year">Year</label>
-                <select
+                <SearchableSelect
                   id="year"
                   name="year"
                   value={formData.year}
                   onChange={handleChange}
-                  className={errors.year ? 'input-error' : ''}
+                  options={yearOptions}
+                  placeholder={catalogsLoading ? 'Loading years…' : 'Select a year'}
+                  hasError={Boolean(errors.year)}
                   disabled={catalogsLoading}
-                >
-                  <option value="">{catalogsLoading ? 'Loading years…' : 'Select a year'}</option>
-                  {catalogs.years.map((y) => (
-                    <option key={y.value} value={y.value}>
-                      {y.label}
-                    </option>
-                  ))}
-                </select>
+                />
                 <div className={`error-message ${errors.year ? 'show' : ''}`}>
                   {errors.year || 'Please select an option'}
                 </div>
 
                 {/* 2. PROGRAM */}
                 <label htmlFor="program">Program</label>
-                <select
+                <SearchableSelect
                   id="program"
                   name="program"
                   value={formData.program}
                   onChange={handleChange}
-                  className={errors.program ? 'input-error' : ''}
-                >
-                  <option value="">Select a program</option>
-                  {PROGRAMS.map((program) => (
-                    <option key={program.value} value={program.value}>
-                      {program.label}
-                    </option>
-                  ))}
-                </select>
+                  options={PROGRAMS}
+                  placeholder="Select a program"
+                  hasError={Boolean(errors.program)}
+                />
                 <div className={`error-message ${errors.program ? 'show' : ''}`}>
                   {errors.program || 'Please select an option'}
                 </div>
 
                 {/* 3. MAJOR */}
                 <label htmlFor="major">Major</label>
-                <select
+                <SearchableSelect
                   id="major"
                   name="major"
                   value={formData.major}
                   onChange={handleChange}
-                  className={errors.major ? 'input-error' : ''}
-                  disabled={catalogsLoading || !formData.faculty || majorsLoading}
-                >
-                  <option value="">
-                    {catalogsLoading || majorsLoading
+                  options={majorOptions}
+                  placeholder={
+                    catalogsLoading || (majorsLoading && !useAhliaMajors)
                       ? 'Loading majors…'
                       : formData.faculty
                         ? 'Select a major'
-                        : 'Select a faculty first'}
-                  </option>
-                  {catalogs.majors.map((major) => (
-                    <option key={major.value} value={major.value}>
-                      {major.label}
-                    </option>
-                  ))}
-                </select>
+                        : 'Select a faculty first'
+                  }
+                  hasError={Boolean(errors.major)}
+                  disabled={catalogsLoading || !formData.faculty || (majorsLoading && !useAhliaMajors)}
+                />
                 <div className={`error-message ${errors.major ? 'show' : ''}`}>
                   {errors.major || 'Please select an option'}
                 </div>
+
+                {/* 4. REFERRED BY (OPTIONAL) */}
+                <label htmlFor="referred_by">Referred by (Optional)</label>
+                <SearchableSelect
+                  id="referred_by"
+                  name="referred_by"
+                  value={formData.referred_by || ''}
+                  onChange={handleChange}
+                  options={CREW_OPTIONS}
+                  placeholder="Select crew member (Optional)"
+                  hasError={false}
+                />
 
                 {visitLoadError && <p className="catalog-error" role="alert">{visitLoadError}</p>}
                 <button type="button" className="submit-btn" onClick={handleContinue} disabled={visitsLoading}>

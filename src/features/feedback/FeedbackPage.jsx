@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import './FeedbackPage.css';
+import { API_BASE_URL } from '@/lib/api';
 
 const LOGO = `${import.meta.env.BASE_URL}logos/apec-logo.png`;
 const APEC_URL = 'https://apeceg.com';
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
 const CONTACTS = [
   { label: '@apeceg', url: 'https://www.instagram.com/apeceg' },

@@ -2,82 +2,330 @@
   "confirmedCompanies": [
     {
       "name": "ihomefuture",
-      "years": ["Senior", "Senior 2"],
-      "majors": ["Electrical Power", "Mechatronics"]
+      "years": [
+        "Senior",
+        "Senior 2"
+      ],
+      "majors": [
+        "Electrical Power",
+        "Mechatronics"
+      ]
     },
     {
       "name": "MAM Electric",
-      "years": ["Junior", "Senior", "Senior 2"],
-      "majors": ["Electrical Power", "Mechanical Power", "Energy"]
+      "years": [
+        "Junior",
+        "Senior",
+        "Senior 2"
+      ],
+      "majors": [
+        "Electrical Power",
+        "Mechanical Power",
+        "Energy"
+      ]
     },
-    { "name": "Alumil", "years": ["All levels"], "majors": ["Civil", "Architecture"] },
+    {
+      "name": "Alumil",
+      "years": [
+        "All levels"
+      ],
+      "majors": [
+        "Civil",
+        "Architecture"
+      ]
+    },
     {
       "name": "CRC Dorra",
-      "years": ["Freshmen", "Sophomore", "Junior", "Senior", "Senior 2"],
-      "majors": ["All Departments"]
+      "years": [
+        "Freshmen",
+        "Sophomore",
+        "Junior",
+        "Senior",
+        "Senior 2"
+      ],
+      "majors": [
+        "All Departments"
+      ]
     },
-    { "name": "Korra-Energi", "years": ["Junior", "Senior", "Senior 2"], "majors": ["All Departments"] },
+    {
+      "name": "Korra-Energi",
+      "years": [
+        "Junior",
+        "Senior",
+        "Senior 2"
+      ],
+      "majors": [
+        "All Departments"
+      ]
+    },
     {
       "name": "GAS",
-      "years": ["All levels"],
-      "majors": ["Mechatronics", "Mechanical Power", "Production", "Automotive"]
+      "years": [
+        "All levels"
+      ],
+      "majors": [
+        "Mechatronics",
+        "Mechanical Power",
+        "Production",
+        "Automotive"
+      ]
     },
-    { "name": "Hitachi Energy", "years": ["Senior", "Senior 2"], "majors": ["Electrical Power"] },
+    {
+      "name": "Hitachi Energy",
+      "years": [
+        "Senior",
+        "Senior 2"
+      ],
+      "majors": [
+        "Electrical Power"
+      ]
+    },
     {
       "name": "Infinity",
-      "years": ["Junior", "Senior", "Senior 2"],
-      "majors": ["Electrical Power", "Energy"]
+      "years": [
+        "Junior",
+        "Senior",
+        "Senior 2"
+      ],
+      "majors": [
+        "Electrical Power",
+        "Energy"
+      ]
     },
-    { "name": "Systel", "years": ["All levels"], "majors": ["Communication"] },
-    { "name": "3Brothers", "years": ["All levels"], "majors": ["Electrical Power"] },
-    { "name": "Mixel", "years": ["Junior", "Senior", "Senior 2"], "majors": ["Computer", "Communication"] },
+    {
+      "name": "Systel",
+      "years": [
+        "All levels"
+      ],
+      "majors": [
+        "Communication"
+      ]
+    },
+    {
+      "name": "3Brothers",
+      "years": [
+        "All levels"
+      ],
+      "majors": [
+        "Electrical Power"
+      ]
+    },
+    {
+      "name": "Mixel",
+      "years": [
+        "Junior",
+        "Senior",
+        "Senior 2"
+      ],
+      "majors": [
+        "Computer",
+        "Communication"
+      ]
+    },
     {
       "name": "Wilo company",
-      "years": ["Senior", "Senior 2"],
-      "majors": ["Mechanical Power", "Electrical Power"]
+      "years": [
+        "Senior",
+        "Senior 2"
+      ],
+      "majors": [
+        "Mechanical Power",
+        "Electrical Power"
+      ]
     },
-    { "name": "SLB", "years": ["Junior", "Senior", "Senior 2"], "majors": ["All Departments"] },
-    { "name": "Teknetic", "years": ["Senior", "Senior 2"], "majors": ["All Departments"] },
-    { "name": "Electrolux", "years": ["Senior", "Senior 2"], "majors": ["Production", "Mechatronics"] }
+    {
+      "name": "SLB",
+      "years": [
+        "Junior",
+        "Senior",
+        "Senior 2"
+      ],
+      "majors": [
+        "All Departments"
+      ]
+    },
+    {
+      "name": "Teknetic",
+      "years": [
+        "Senior",
+        "Senior 2"
+      ],
+      "majors": [
+        "All Departments"
+      ]
+    },
+    {
+      "name": "Electrolux",
+      "years": [
+        "Senior",
+        "Senior 2"
+      ],
+      "majors": [
+        "Production",
+        "Mechatronics"
+      ]
+    }
   ],
   "fallbackYears": [
-    { "id": 1, "name": "Preparatory Year / Freshman" },
-    { "id": 2, "name": "First Year" },
-    { "id": 3, "name": "Second Year" },
-    { "id": 4, "name": "Third Year" },
-    { "id": 5, "name": "Fourth Year" }
+    {
+      "id": 1,
+      "name": "Freshman"
+    },
+    {
+      "id": 2,
+      "name": "Sophomore"
+    },
+    {
+      "id": 3,
+      "name": "Junior"
+    },
+    {
+      "id": 4,
+      "name": "Senior 1"
+    },
+    {
+      "id": 5,
+      "name": "Senior 2"
+    },
+    {
+      "id": 6,
+      "name": "Senior /2023"
+    }
   ],
   "programs": [
-    { "value": "mainstream", "label": "Mainstream" },
-    { "value": "ahlia", "label": "Ahlia" },
-    { "value": "credit", "label": "Credit Hours (CHEP / I-CHEP)" }
+    {
+      "value": "mainstream",
+      "label": "Mainstream"
+    },
+    {
+      "value": "ahlia",
+      "label": "Ahlia"
+    },
+    {
+      "value": "credit",
+      "label": "Credit Hours (CHEP / I-CHEP)"
+    }
   ],
   "fallbackUniversities": [
-    { "id": 1, "name": "Cairo University" },
-    { "id": 2, "name": "Alexandria University" },
-    { "id": 3, "name": "Ain Shams University" },
-    { "id": 4, "name": "Assiut University" },
-    { "id": 5, "name": "Mansoura University" },
-    { "id": 6, "name": "Tanta University" },
-    { "id": 7, "name": "Helwan University" },
-    { "id": 8, "name": "Zagazig University" },
-    { "id": 9, "name": "Minia University" },
-    { "id": 10, "name": "Menoufia University" },
-    { "id": 11, "name": "Suez Canal University" },
-    { "id": 12, "name": "South Valley University" }
+    {
+      "id": 1,
+      "name": "Cairo University"
+    },
+    {
+      "id": 2,
+      "name": "Alexandria University"
+    },
+    {
+      "id": 3,
+      "name": "Ain Shams University"
+    },
+    {
+      "id": 4,
+      "name": "Assiut University"
+    },
+    {
+      "id": 5,
+      "name": "Mansoura University"
+    },
+    {
+      "id": 6,
+      "name": "Tanta University"
+    },
+    {
+      "id": 7,
+      "name": "Helwan University"
+    },
+    {
+      "id": 8,
+      "name": "Zagazig University"
+    },
+    {
+      "id": 9,
+      "name": "Minia University"
+    },
+    {
+      "id": 10,
+      "name": "Menoufia University"
+    },
+    {
+      "id": 11,
+      "name": "Suez Canal University"
+    },
+    {
+      "id": 12,
+      "name": "South Valley University"
+    }
   ],
   "fallbackFaculties": [
-    { "id": 1, "name": "Faculty of Medicine" },
-    { "id": 2, "name": "Faculty of Pharmacy" },
-    { "id": 3, "name": "Faculty of Dentistry" },
-    { "id": 4, "name": "Faculty of Physical Therapy" },
-    { "id": 5, "name": "Faculty of Veterinary Medicine" },
-    { "id": 6, "name": "Faculty of Nursing" },
-    { "id": 10, "name": "Faculty of Engineering" },
-    { "id": 11, "name": "Faculty of Computers and Artificial Intelligence" },
-    { "id": 12, "name": "Faculty of Science" },
-    { "id": 13, "name": "Faculty of Agriculture" },
-    { "id": 20, "name": "Faculty of Commerce / Business" },
-    { "id": 21, "name": "Faculty of Law" }
+    {
+      "id": 1,
+      "name": "Faculty of Medicine"
+    },
+    {
+      "id": 2,
+      "name": "Faculty of Pharmacy"
+    },
+    {
+      "id": 3,
+      "name": "Faculty of Dentistry"
+    },
+    {
+      "id": 4,
+      "name": "Faculty of Physical Therapy"
+    },
+    {
+      "id": 5,
+      "name": "Faculty of Veterinary Medicine"
+    },
+    {
+      "id": 6,
+      "name": "Faculty of Nursing"
+    },
+    {
+      "id": 10,
+      "name": "Faculty of Engineering"
+    },
+    {
+      "id": 11,
+      "name": "Faculty of Computers and Artificial Intelligence"
+    },
+    {
+      "id": 12,
+      "name": "Faculty of Science"
+    },
+    {
+      "id": 13,
+      "name": "Faculty of Agriculture"
+    },
+    {
+      "id": 20,
+      "name": "Faculty of Commerce / Business"
+    },
+    {
+      "id": 21,
+      "name": "Faculty of Law"
+    }
+  ],
+  "ahliaMajors": [
+    {
+      "value": "1008",
+      "label": "Robotics & Autonomous Systems Engineering"
+    },
+    {
+      "value": "1006",
+      "label": "Electronics & Artificial Intelligence Engineering"
+    },
+    {
+      "value": "1003",
+      "label": "Digital Manufacturing & Materials Engineering"
+    },
+    {
+      "value": "1001",
+      "label": "Computational Architecture & Intelligent Urban Design"
+    },
+    {
+      "value": "1000",
+      "label": "Civil Engineering & Environmental Informatics"
+    }
   ]
 }

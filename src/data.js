@@ -11,7 +11,7 @@ export const DISCIPLINES = [
     code: "EE",
     name: "Electrical",
     color: "#d71f2f",
-    subs: ["Power", "Communication", "Computer"],
+    subs: ["Power", "Communication", "Computer", "Energy"],
   },
   {
     id: "mechanical",
@@ -25,7 +25,7 @@ export const DISCIPLINES = [
     code: "CE",
     name: "Civil",
     color: "#ffffff",
-    subs: ["Structural", "Public Works", "Irrigation & Hydraulics"],
+    subs: ["Structural", "Irrigation & Hydraulics", "Public Services & Infrastructure"],
   },
   {
     id: "architecture",
@@ -43,7 +43,7 @@ export const FAQS = [
   },
   {
     q: "How is my destination chosen?",
-    a: "You pick a preference when you register. The APEC committee matches it with your major, year and the seats each company has for that round.",
+    a: "You pick a preference when you register. You're matched with a company based on your preference, major, year and the seats each company has for that round.",
   },
   {
     q: "What should I bring on the day?",
