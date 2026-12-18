@@ -1,0 +1,106 @@
+export const INTERVIEW_I18N = {
+  en: {
+    kicker: "APEC 27 // AUTOMATED INTERVIEW",
+    lookupTitle: "Start Your Online Interview",
+    lookupSub: "Enter your registered Email, Phone, or National ID to begin.",
+    lookupPlaceholder: "Email, 01xxxxxxxxx, or 14-digit National ID",
+    lookupBtn: "Verify & Continue",
+    sampleHint: "Test Mode Demo Student: youssef.mansour@gmail.com (or 01012345678)",
+
+    modalTitle: "Mandatory Interview Rules",
+    rule1Title: "Fullscreen Required",
+    rule1Desc: "The entire interview runs in locked fullscreen mode. Do not exit fullscreen or switch tabs.",
+    rule2Title: "Immediate Warning & 10-Second Auto-Exit",
+    rule2Desc: "Every time you exit fullscreen or leave the tab, a warning is immediately logged. If you stay out for more than 10 seconds, your interview automatically ends.",
+    rule3Title: "Camera & Microphone Active",
+    rule3Desc: "Your camera & mic stay on continuously. Each question is burned onto the video while you answer.",
+    agreeBtn: "Agree & Enter Fullscreen",
+
+    studioTitle: "Camera & Microphone Check",
+    studioSub: "Check your framing and speak a few words to verify your microphone level.",
+    camLabel: "Camera",
+    micLabel: "Microphone",
+    micLevelLabel: "Mic Input Level",
+    hwReady: "Camera & Microphone Ready",
+    hwMissing: "Allow camera & microphone permissions to continue.",
+    startBtn: "Start Interview Now",
+
+    prepPhase: "PREPARATION TIME",
+    answeringPhase: "ANSWERING LIVE",
+    startSpeakingBtn: "I'm Ready — Start Answering",
+    nextQuestionBtn: "Next Question →",
+    finishBtn: "Finish & Submit Interview ✓",
+    camMicOk: "Cam & Mic OK",
+    camDarkWarn: "Camera looks covered or too dark",
+    micSilentWarn: "No voice detected — check your microphone",
+    hwLostTitle: "Camera or Microphone Disconnected!",
+    hwLostDesc: "Reconnecting automatically… Please ensure your camera and microphone are plugged in.",
+
+    proctorTitle: "WARNING LOGGED — RETURN TO FULLSCREEN",
+    proctorBody: "Leaving fullscreen or switching tabs is logged as a warning. Return within the countdown or your interview will automatically end.",
+    proctorCountdownLabel: "Seconds remaining before auto-exit",
+    proctorReturnBtn: "Return to Fullscreen Now",
+
+    terminatedTitle: "Interview Automatically Ended (>10s Exit)",
+    terminatedDesc: "You remained outside fullscreen or the interview tab for more than 10 seconds. Your recorded answers up to that point have been saved.",
+
+    completedTitle: "Interview Submitted Successfully",
+    completedDesc: "Your video answers have been uploaded and queued. You can now review them in the Admin Dashboard (or check your status later).",
+    goAdminBtn: "Open Admin Dashboard",
+    goHomeBtn: "Back to Home",
+  },
+  ar: {
+    kicker: "APEC 27 // المقابلة الأونلاين الآلية",
+    lookupTitle: "ابدأ مقابلتك الأونلاين",
+    lookupSub: "أدخل البريد الإلكتروني أو رقم الهاتف أو الرقم القومي المسجل للمتابعة.",
+    lookupPlaceholder: "البريد الإلكتروني أو رقم الهاتف أو الرقم القومي",
+    lookupBtn: "تحقق واستمر",
+    sampleHint: "بيانات طالب تجريبية: youssef.mansour@gmail.com أو 01012345678",
+
+    modalTitle: "تعليمات المقابلة الإلزامية",
+    rule1Title: "وضع ملء الشاشة إلزامي",
+    rule1Desc: "تُجرى المقابلة بالكامل في وضع ملء الشاشة. يُمنع الخروج من ملء الشاشة أو تبديل التبويبات.",
+    rule2Title: "تحذير فوري وإنهاء تلقائي بعد ١٠ ثوانٍ",
+    rule2Desc: "في كل مرة تخرج فيها من ملء الشاشة أو تغادر التبويب يتم تسجيل تحذير فوراً. إذا بقيت خارج الشاشة لأكثر من ١٠ ثوانٍ سيتم إنهاء المقابلة تلقائياً.",
+    rule3Title: "الكاميرا والميكروفون يعملان باستمرار",
+    rule3Desc: "تظل الكاميرا والميكروفون قيد التشغيل طوال المقابلة، ويظهر السؤال الحالي داخل الفيديو المسجل.",
+    agreeBtn: "موافق وتفعيل ملء الشاشة",
+
+    studioTitle: "فحص الكاميرا والميكروفون",
+    studioSub: "تأكد من وضوح صورتك وتحدث بضع كلمات للتأكد من مستوى الصوت.",
+    camLabel: "الكاميرا",
+    micLabel: "الميكروفون",
+    micLevelLabel: "مستوى صوت الميكروفون",
+    hwReady: "الكاميرا والميكروفون جاهزان",
+    hwMissing: "يرجى السماح بالوصول للكاميرا والميكروفون للمتابعة.",
+    startBtn: "ابدأ المقابلة الآن",
+
+    prepPhase: "وقت التحضير",
+    answeringPhase: "جاري تسجيل الإجابة",
+    startSpeakingBtn: "أنا مستعد — ابدأ الإجابة الآن",
+    nextQuestionBtn: "السؤال التالي ←",
+    finishBtn: "إنهاء وإرسال المقابلة ✓",
+    camMicOk: "الكاميرا والصوت يعملان",
+    camDarkWarn: "يبدو أن الكاميرا مغطاة أو الإضاءة منخفضة",
+    micSilentWarn: "لم يتم رصد صوت — تأكد من عمل الميكروفون",
+    hwLostTitle: "تم فصل الكاميرا أو الميكروفون!",
+    hwLostDesc: "جاري إعادة الاتصال تلقائياً… يرجى التأكد من توصيل الكاميرا والميكروفون.",
+
+    proctorTitle: "تم تسجيل تحذير — عُد لملء الشاشة فوراً",
+    proctorBody: "الخروج من وضع ملء الشاشة أو مغادرة التبويب يسجل تحذيراً فورياً. عُد خلال العد التنازلي وإلا سيتم إنهاء المقابلة تلقائياً.",
+    proctorCountdownLabel: "الثواني المتبقية قبل الإنهاء التلقائي",
+    proctorReturnBtn: "العودة لملء الشاشة الآن",
+
+    terminatedTitle: "تم إنهاء المقابلة تلقائياً (تجاوز ١٠ ثوانٍ)",
+    terminatedDesc: "لقد بقيت خارج وضع ملء الشاشة أو تبويب المقابلة لأكثر من ١٠ ثوانٍ. تم حفظ الأجزاء المسجلة حتى لحظة الخروج.",
+
+    completedTitle: "تم إرسال المقابلة بنجاح",
+    completedDesc: "تم رفع إجاباتك المسجلة بنجاح. يمكنك مراجعتها الآن من لوحة التحكم أو متابعة حالتك لاحقاً.",
+    goAdminBtn: "فتح لوحة التحكم",
+    goHomeBtn: "العودة للرئيسية",
+  },
+};
+
+export function isArabicText(text) {
+  return /[\u0600-\u06FF]/.test(String(text || ""));
+}

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { getDynamicBasename } from "./lib/basePath.js";
 import Navbar from "./components/Navbar.jsx";
 import Hero from "./components/Hero.jsx";
 import MultiverseTimeline from "./components/MultiverseTimeline.jsx";
@@ -9,6 +10,8 @@ import Footer from "./components/Footer.jsx";
 import FeedbackPage from "./features/feedback/FeedbackPage.jsx";
 import ApplyPage from "./features/forms/ApplyPage.jsx";
 import ChoosePage from "./features/nexus/ChoosePage.jsx";
+import AdminPage from "./features/admin/AdminPage.jsx";
+import InterviewPage from "./features/interview/InterviewPage.jsx";
 import NotFound from "./features/NotFound.jsx";
 
 function SiteLayout({ children }) {
@@ -53,6 +56,9 @@ function AppRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/apply" element={<SiteLayout><ApplyPage /></SiteLayout>} />
         <Route path="/choose" element={<SiteLayout><ChoosePage /></SiteLayout>} />
+        <Route path="/interview" element={<SiteLayout><InterviewPage /></SiteLayout>} />
+        <Route path="/admin" element={<SiteLayout><AdminPage /></SiteLayout>} />
+        <Route path="/dashboard" element={<SiteLayout><AdminPage /></SiteLayout>} />
         <Route path="/feedback" element={<FeedbackPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
@@ -61,7 +67,7 @@ function AppRoutes() {
 }
 
 export default function App() {
-  const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
+  const basename = getDynamicBasename();
 
   return (
     <BrowserRouter basename={basename}>

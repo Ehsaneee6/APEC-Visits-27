@@ -8,6 +8,7 @@ import {
   writeCache,
 } from '@/lib/progressCache.js';
 import applyOptionsData from '@/data/apply-options.json';
+import { CREW_OPTIONS } from '@/data/crewCodes.js';
 import majorsData from '@/data/majors.json';
 import {
   isValidEmail,
@@ -20,84 +21,6 @@ import {
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/+$/, '');
 const ONE_TO_GO_SOUND = `${import.meta.env.BASE_URL}sounds/one-to-go.mp3`;
-
-const APEC_CREW_MEMBERS = [
-  'HR 1',
-  'HR 2',
-  'HR 3',
-  'HR 4',
-  'HR 5',
-  'HR 6',
-  'HR 7',
-  'HR 8',
-
-  // IT
-  'IT 1',
-  'IT 2',
-  'IT 3',
-  'IT 4',
-  'IT 5',
-  'IT 6',
-  'IT 7',
-  'IT 8',
-  'IT 9',
-
-  // FR
-  'FR 1',
-  'FR 2',
-  'FR 3',
-  'FR 4',
-  'FR 5',
-  'FR 6',
-  'FR 7',
-  'FR 8',
-  'FR 9',
-  'FR 10',
-  'FR 11',
-  'FR 12',
-
-  // PR
-  'PR 1',
-  'PR 2',
-  'PR 3',
-  'PR 4',
-  'PR 5',
-  'PR 6',
-  'PR 7',
-
-  // MM
-  'MM 1',
-  'MM 2',
-  'MM 3',
-  'MM 4',
-  'MM 5',
-  'MM 6',
-
-  // PM
-  'PM 1',
-  'PM 2',
-  'PM 3',
-  'PM 4',
-  'PM 5',
-  'PM 6',
-  'PM 7',
-  'PM 8',
-
-  // LP
-  'LP 1',
-  'LP 2',
-  'LP 3',
-  'LP 4',
-  'LP 5',
-  'LP 6',
-  'LP 7',
-  'LP 8',
-];
-
-const CREW_OPTIONS = APEC_CREW_MEMBERS.map((member) => ({
-  value: member,
-  label: member,
-}));
 
 // The API returns { data: [{ id, name, ... }] }; keep IDs as form values.
 function normalizeOptions(data) {
@@ -435,6 +358,9 @@ export default function ApplyPage() {
                 </p>
 
                 <div className="stay-tuned-actions">
+                  <Link to="/interview" className="btn-back-nexus" style={{ borderColor: '#ff476a', background: 'rgba(215, 31, 47, 0.2)' }}>
+                    Start Online Interview
+                  </Link>
                   <Link to="/" className="btn-back-nexus">
                     Back to Home
                   </Link>
@@ -620,6 +546,7 @@ export default function ApplyPage() {
                   options={CREW_OPTIONS}
                   placeholder="Select crew member (Optional)"
                   hasError={false}
+                  allowClear
                 />
 
                 {visitLoadError && <p className="catalog-error" role="alert">{visitLoadError}</p>}

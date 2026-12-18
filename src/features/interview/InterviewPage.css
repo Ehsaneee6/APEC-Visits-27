@@ -1,0 +1,293 @@
+.interview-page {
+  min-height: 100vh;
+  padding: 5.5rem 1.25rem 3rem;
+  background:
+    radial-gradient(60% 45% at 50% 10%, rgba(215, 31, 47, 0.16), transparent 70%),
+    #04030a;
+  color: #ffffff;
+  font-family: "Rajdhani", system-ui, sans-serif;
+}
+
+.interview-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ar-text {
+  font-family: "Cairo", system-ui, sans-serif;
+  direction: rtl;
+  line-height: 1.65;
+}
+
+.sandbox-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 210, 74, 0.45);
+  background: rgba(255, 210, 74, 0.08);
+  font-family: "Share Tech Mono", monospace;
+  font-size: 0.82rem;
+}
+
+.rift-card {
+  position: relative;
+  border: 1px solid rgba(255, 71, 106, 0.55);
+  border-radius: 6px;
+  background: linear-gradient(145deg, rgba(28, 12, 20, 0.82), rgba(7, 5, 9, 0.92));
+  box-shadow: 0 0 32px rgba(215, 31, 47, 0.16), 0 24px 64px rgba(0, 0, 0, 0.55);
+  padding: 1.75rem;
+}
+
+.bilingual-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+@media (max-width: 820px) {
+  .bilingual-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bilingual-pane {
+  padding: 1.25rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(4, 3, 10, 0.65);
+}
+
+.rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.rule-item {
+  padding: 0.75rem 0.9rem;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 71, 106, 0.28);
+  background: rgba(215, 31, 47, 0.08);
+}
+
+.studio-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .studio-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.viewfinder-wrap {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 71, 106, 0.5);
+  background: #000;
+}
+
+.viewfinder-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.mic-meter {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 4px;
+  height: 24px;
+  align-items: end;
+}
+
+.mic-bar {
+  height: 100%;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background-color 0.08s ease;
+}
+
+.mic-bar.is-lit {
+  background: #34d399;
+}
+
+.mic-bar.is-hot {
+  background: #ef4444;
+}
+
+/* Live Fullscreen HUD */
+.live-hud-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 7, 12, 0.85);
+  font-family: "Share Tech Mono", monospace;
+  font-size: 0.85rem;
+}
+
+.hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.hud-pill--live {
+  border-color: rgba(239, 68, 68, 0.6);
+  background: rgba(215, 31, 47, 0.2);
+  color: #ff7a8a;
+}
+
+.hud-pill--ok {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(52, 211, 153, 0.12);
+  color: #34d399;
+}
+
+.hud-pill--warn {
+  border-color: rgba(255, 210, 74, 0.6);
+  background: rgba(255, 210, 74, 0.15);
+  color: #ffd24a;
+}
+
+.question-stage {
+  display: grid;
+  grid-template-columns: 1.35fr 0.9fr;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+@media (max-width: 920px) {
+  .question-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+.question-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.75rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 71, 106, 0.65);
+  background: linear-gradient(155deg, rgba(28, 12, 20, 0.88), rgba(4, 3, 10, 0.95));
+  transition: filter 0.2s ease;
+}
+
+.question-box.is-blurred {
+  filter: blur(12px);
+  user-select: none;
+}
+
+.timer-bar-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.timer-bar-fill {
+  height: 100%;
+  transition: width 0.25s linear;
+}
+
+.btn-primary-red {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.4rem;
+  border-radius: 4px;
+  border: 1px solid #ff476a;
+  background: linear-gradient(135deg, #d71f2f, #9e1121);
+  color: #fff;
+  font-family: "Exo 2", sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0 24px rgba(215, 31, 47, 0.45);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-primary-red:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 34px rgba(239, 68, 68, 0.75);
+}
+
+.btn-primary-red:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-secondary-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.75rem 1.15rem;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Urgent Fullscreen / 10s Proctor Overlay */
+.proctor-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(4, 3, 10, 0.92);
+  backdrop-filter: blur(14px);
+}
+
+.proctor-modal {
+  max-width: 860px;
+  width: 100%;
+  border-radius: 8px;
+  border: 2px solid #ef4444;
+  background: #0c0408;
+  box-shadow: 0 0 60px rgba(239, 68, 68, 0.55);
+  padding: 2rem;
+}
+
+.proctor-countdown {
+  font-family: "Share Tech Mono", monospace;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 700;
+  color: #ffd24a;
+  text-align: center;
+  margin: 0.75rem 0;
+}

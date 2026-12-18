@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Logo from "./Logo.jsx";
 import { REGISTRATION_URL } from "../data.js";
+import { getDynamicBaseUrl } from "../lib/basePath.js";
 
 const LINKS = [
   { href: "#timeline", label: "Timeline" },
@@ -9,7 +10,7 @@ const LINKS = [
   { href: "#register", label: "Register" },
   { href: "#faq", label: "FAQ" },
 ];
-const APP_BASE_URL = import.meta.env.BASE_URL;
+const APP_BASE_URL = getDynamicBaseUrl();
 
 export default function Navbar() {
   const [solid, setSolid] = useState(false);
@@ -46,6 +47,12 @@ export default function Navbar() {
               {l.label}
             </a>
           ))}
+          <Link
+            to="/interview"
+            className="relative text-sm font-bold uppercase tracking-[0.18em] text-white/85 transition-[color,transform] duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] hover:-translate-y-0.5 hover:text-crimson after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-0 after:bg-crimson after:transition-[width] after:duration-200 after:content-[''] hover:after:w-full"
+          >
+            Interview
+          </Link>
           <Link
             to={REGISTRATION_URL}
             className="rounded-sm bg-apec px-5 py-2.5 text-sm font-bold uppercase tracking-[0.18em] text-white shadow-[0_0_22px_rgba(215,31,47,0.55)] transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] hover:-translate-y-0.5 hover:shadow-[0_0_32px_rgba(239,68,68,0.9)] active:translate-y-0 active:scale-[0.98]"
@@ -93,6 +100,13 @@ export default function Navbar() {
               {l.label}
             </a>
           ))}
+          <Link
+            to="/interview"
+            onClick={() => setOpen(false)}
+            className="rounded-md px-3 py-2.5 text-sm font-bold uppercase tracking-[0.18em] text-white/85 transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.2,0.9,0.25,1)] hover:translate-x-1 hover:bg-white/5 hover:text-crimson sm:py-3"
+          >
+            Interview
+          </Link>
           <Link
             to={REGISTRATION_URL}
             onClick={() => setOpen(false)}

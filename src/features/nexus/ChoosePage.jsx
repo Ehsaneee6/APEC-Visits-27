@@ -111,6 +111,7 @@ export default function ChoosePage() {
       preference_percentage: preferences.preferencePercentage,
       national_id: (formData.nationalId || "").trim(),
       program: formData.program,
+      referred_by: (formData.referred_by || "").trim() || null,
     };
 
     try {
