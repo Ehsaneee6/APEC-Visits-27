@@ -242,6 +242,9 @@ export default function ChoosePage() {
                 Back to application
               </Link>
             </div>
+            <p className="interview-redirect-hint">
+              Already chose your companies? <Link to="/interview">Head to the interview</Link>
+            </p>
           </form>
         </div>
       </div>

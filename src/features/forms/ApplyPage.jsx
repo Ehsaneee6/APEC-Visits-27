@@ -549,6 +549,9 @@ export default function ApplyPage() {
                 <button type="button" className="submit-btn" onClick={handleContinue} disabled={visitsLoading}>
                   {visitsLoading ? 'Loading matching visits…' : 'Choose your path'}
                 </button>
+                <p className="interview-redirect-hint">
+                  Already registered? <Link to="/interview">Head to the interview</Link>
+                </p>
               </form>
             )}
           </div>

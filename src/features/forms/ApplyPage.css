@@ -385,6 +385,36 @@
   transition: none;
 }
 
+.apply-page .interview-redirect-hint {
+  position: relative;
+  z-index: 1;
+  margin: 1.15rem 0 0;
+  text-align: center;
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.apply-page .interview-redirect-hint a {
+  color: #ff476a;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 71, 106, 0.45);
+  padding-bottom: 1px;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    text-shadow 0.2s ease;
+}
+
+.apply-page .interview-redirect-hint a:hover {
+  color: #ff6b86;
+  border-bottom-color: #ff476a;
+  text-shadow: 0 0 12px rgba(255, 71, 106, 0.55);
+}
+
 /* ---------- Stay Tuned Confirmation Screen ---------- */
 .apply-page .stay-tuned-box {
   padding: 3.25rem 2rem;

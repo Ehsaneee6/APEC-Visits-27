@@ -64,7 +64,7 @@ function AppRoutes() {
         <Route path="/ranking" element={<SiteLayout><LeaderboardPage /></SiteLayout>} />
         <Route path="/leaderboard" element={<SiteLayout><LeaderboardPage /></SiteLayout>} />
         <Route path="/highboard" element={<SiteLayout><LeaderboardPage allowAllTime /></SiteLayout>} />
-        <Route path="/feedback" element={<FeedbackPage />} />
+        {/* <Route path="/feedback" element={<FeedbackPage />} /> */}
         <Route path="*" element={<NotFound />} />
       </Routes>
     </div>
