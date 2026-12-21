@@ -56,6 +56,16 @@ export const FAQS = [
 ];
 
 export const PARTNERS = [
-  { name: "Alumil", src: `${PUBLIC_BASE_URL}logos/alumil-logo.png`, href: "https://www.alumil.com/egypt/homeowners" },
-  { name: "Siemens", src: `${PUBLIC_BASE_URL}logos/Siemens-Logo.png`, href: "https://www.siemens.com/en-us/" },
+  {
+    name: "Alumil",
+    role: "Partner",
+    src: `${PUBLIC_BASE_URL}logos/alumil-logo.png`,
+    href: "https://www.alumil.com/egypt/homeowners",
+  },
+  {
+    name: "Siemens",
+    role: "Sponsor",
+    src: `${PUBLIC_BASE_URL}logos/Siemens-Logo.png`,
+    href: "https://www.siemens.com/en-us/",
+  },
 ];

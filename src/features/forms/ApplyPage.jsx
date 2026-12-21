@@ -14,6 +14,7 @@ import {
   isValidEmail,
   isValidName,
   isValidNationalId,
+  sanitizeIdOrPassport,
   isValidPhone,
   sanitizeDigits,
   sanitizeName,
@@ -173,7 +174,6 @@ export default function ApplyPage() {
             ...current,
             [key]: `Could not load ${key} from the API; showing the saved list instead.`,
           }));
-          console.error(`Failed to load ${key}:`, error);
         }
       }),
     ).finally(() => {
@@ -211,7 +211,6 @@ export default function ApplyPage() {
           ...current,
           majors: 'Could not load majors for this faculty; showing the saved list instead.',
         }));
-        console.error('Failed to load faculty majors:', error);
       })
       .finally(() => {
         if (!controller.signal.aborted) setMajorsLoading(false);
@@ -232,9 +231,7 @@ export default function ApplyPage() {
     const audio = audioRef.current || new Audio(ONE_TO_GO_SOUND);
     audio.currentTime = 0;
     audio.volume = 1;
-    audio.play().catch((err) => {
-      console.error('Audio playback failed:', err.name, err.message);
-    });
+    audio.play().catch(() => {});
   };
 
   const handleChange = (e) => {
@@ -243,7 +240,7 @@ export default function ApplyPage() {
 
     if (name === 'name') value = sanitizeName(value);
     if (name === 'phone') value = sanitizeDigits(value, 11);
-    if (name === 'nationalId') value = sanitizeDigits(value, 14);
+    if (name === 'nationalId') value = sanitizeIdOrPassport(value, 20);
 
     const resetsMajor = name === 'faculty' || name === 'program';
 
@@ -284,7 +281,7 @@ export default function ApplyPage() {
       nextErrors.phone = 'Phone number must be exactly 11 digits (e.g. 01012345678)';
     }
     if (!isValidNationalId(formData.nationalId)) {
-      nextErrors.nationalId = 'Please enter a valid 14-digit National ID';
+      nextErrors.nationalId = 'Please enter a valid 14-digit National ID or Passport Number';
     }
     if (!formData.university) nextErrors.university = 'Please select your university';
     if (!formData.faculty) nextErrors.faculty = 'Please select your faculty';
@@ -437,20 +434,19 @@ export default function ApplyPage() {
                   {errors.phone || 'Please enter a valid 11-digit phone number!'}
                 </div>
 
-                <label htmlFor="nationalId">National ID</label>
+                <label htmlFor="nationalId">National ID / Passport Number</label>
                 <input
                   type="text"
-                  inputMode="numeric"
                   id="nationalId"
                   name="nationalId"
                   value={formData.nationalId}
                   onChange={handleChange}
-                  maxLength={14}
-                  placeholder="14-digit National ID"
+                  maxLength={20}
+                  placeholder="14-digit National ID or Passport Number"
                   className={errors.nationalId ? 'input-error' : ''}
                 />
                 <div className={`error-message ${errors.nationalId ? 'show' : ''}`}>
-                  {errors.nationalId || 'Please enter your 14-digit National ID'}
+                  {errors.nationalId || 'Please enter a valid 14-digit National ID or Passport Number'}
                 </div>
 
                 <label htmlFor="university">University</label>

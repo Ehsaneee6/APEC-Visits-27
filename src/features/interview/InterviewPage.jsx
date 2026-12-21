@@ -1,23 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import "./InterviewPage.css";
 import { apiRequest } from "@/lib/apiClient";
 import { subscribeChannel } from "@/lib/interviewSocket";
 import { createSegmentedUploader, pickSupportedRecorderMime } from "@/lib/segmentedVideoUploader";
-import { isTestModeEnabled, setTestModeEnabled } from "@/lib/testModeStore";
 import { INTERVIEW_I18N, isArabicText } from "./interviewI18n";
 import { useFullscreenProctor } from "./useFullscreenProctor";
 import { useMediaStudio } from "./useMediaStudio";
 import { useCanvasQuestionCompositor } from "./useCanvasQuestionCompositor";
 
 export default function InterviewPage() {
-  const [testMode, setTestMode] = useState(() => isTestModeEnabled());
-  const [stage, setStage] = useState("lookup"); // lookup | rules | studio | live | completing | completed | terminated
+  const location = useLocation();
+  const registeredStudent = location.state?.student?.applicant_id ? location.state.student : null;
+
+  const [stage, setStage] = useState(() => (registeredStudent ? "rules" : "lookup")); // lookup | rules | studio | live | completing | completed | terminated
   const [identifier, setIdentifier] = useState("");
   const [lookupError, setLookupError] = useState("");
   const [lookupLoading, setLookupLoading] = useState(false);
 
-  const [student, setStudent] = useState(null);
+  const [student, setStudent] = useState(() => registeredStudent);
   const [session, setSession] = useState(null);
   const [question, setQuestion] = useState(null);
   const [questionNumber, setQuestionNumber] = useState(1);
@@ -35,16 +36,25 @@ export default function InterviewPage() {
   const uploaderRef = useRef(null);
   const sessionRef = useRef(null);
   const advancingRef = useRef(false);
+  const interviewStartedAtRef = useRef(null);
+  const phaseEndsAtRef = useRef(null);
+  const phaseDurationMsRef = useRef(15000);
+  const phaseBarRef = useRef(null);
+  const phaseRef = useRef("prep");
+  const questionRef = useRef(null);
+  const phaseExpiredRef = useRef(false);
+
+  useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
+
+  useEffect(() => {
+    questionRef.current = question;
+  }, [question]);
 
   useEffect(() => {
     sessionRef.current = session;
   }, [session]);
-
-  const toggleTestMode = () => {
-    const next = !testMode;
-    setTestModeEnabled(next);
-    setTestMode(next);
-  };
 
   const logProctorEvent = useCallback(
     async ({ type, details = null }) => {
@@ -109,7 +119,7 @@ export default function InterviewPage() {
   );
 
   const proctor = useFullscreenProctor({
-    active: stage === "studio" || stage === "live",
+    active: stage === "live",
     onWarningLogged: (info) => logProctorEvent(info),
     onAutoTerminate: () => finishInterview("fullscreen_timeout_10s"),
   });
@@ -153,13 +163,20 @@ export default function InterviewPage() {
 
   const applyQuestionState = useCallback((q, qNum, total) => {
     setQuestion(q);
+    questionRef.current = q;
     setQuestionNumber(qNum);
     setTotalQuestions(total);
     const initialPhase = q?.status === "answering" || (q?.prep_time_seconds ?? 0) === 0 ? "answering" : "prep";
+    const durationSec = initialPhase === "prep" ? Number(q?.prep_time_seconds ?? 15) : Number(q?.answer_time_seconds ?? 120);
     setPhase(initialPhase);
-    setPhaseSecondsLeft(
-      initialPhase === "prep" ? Number(q?.prep_time_seconds ?? 15) : Number(q?.answer_time_seconds ?? 120),
-    );
+    phaseRef.current = initialPhase;
+    setPhaseSecondsLeft(durationSec);
+    phaseDurationMsRef.current = Math.max(1000, durationSec * 1000);
+    phaseEndsAtRef.current = performance.now() + phaseDurationMsRef.current;
+    phaseExpiredRef.current = false;
+    if (phaseBarRef.current) {
+      phaseBarRef.current.style.transform = "scaleX(1)";
+    }
   }, []);
 
   const handleLookup = async (e) => {
@@ -174,7 +191,7 @@ export default function InterviewPage() {
         ? { email: val }
         : /^01\d{9}$/.test(val)
           ? { phone: val }
-          : { national_id: val };
+          : { national_id: val.toUpperCase() };
 
       const res = await apiRequest("/api/applicants/check-status", {
         method: "POST",
@@ -216,6 +233,7 @@ export default function InterviewPage() {
       });
 
       setSession(startRes);
+      interviewStartedAtRef.current = performance.now();
       applyQuestionState(startRes.current_question, startRes.question_number, startRes.total_questions);
       setElapsedSeconds(0);
 
@@ -251,18 +269,27 @@ export default function InterviewPage() {
   };
 
   const handleStartSpeaking = useCallback(async () => {
-    if (!session || phase !== "prep") return;
+    const activeSession = sessionRef.current;
+    if (!activeSession || phaseRef.current !== "prep") return;
+    const answerSec = Number(questionRef.current?.answer_time_seconds ?? 120);
     setPhase("answering");
-    setPhaseSecondsLeft(Number(question?.answer_time_seconds ?? 120));
+    phaseRef.current = "answering";
+    setPhaseSecondsLeft(answerSec);
+    phaseDurationMsRef.current = Math.max(1000, answerSec * 1000);
+    phaseEndsAtRef.current = performance.now() + phaseDurationMsRef.current;
+    phaseExpiredRef.current = false;
+    if (phaseBarRef.current) {
+      phaseBarRef.current.style.transform = "scaleX(1)";
+    }
     try {
-      await apiRequest(`/api/interviews/${session.meeting_uuid}/start-speaking`, {
+      await apiRequest(`/api/interviews/${activeSession.meeting_uuid}/start-speaking`, {
         method: "POST",
-        interviewToken: session.interview_token,
+        interviewToken: activeSession.interview_token,
       });
     } catch {
       // keep local timer running
     }
-  }, [session, phase, question]);
+  }, []);
 
   const handleNextQuestion = useCallback(
     async (timedOut = false) => {
@@ -292,23 +319,46 @@ export default function InterviewPage() {
     [session, finishInterview, applyQuestionState],
   );
 
-  // Question Prep/Answer countdown + total recording clock
+  // Smooth rAF progress bar + strict 1s performance.now() countdown (zero jitter, zero drift)
   useEffect(() => {
     if (stage !== "live") return;
-    const id = setInterval(() => {
-      setElapsedSeconds((s) => s + 1);
-      setPhaseSecondsLeft((prev) => {
-        if (prev > 1) return prev - 1;
-        if (phase === "prep") {
-          handleStartSpeaking();
-          return Number(question?.answer_time_seconds ?? 120);
+    if (!interviewStartedAtRef.current) {
+      interviewStartedAtRef.current = performance.now();
+    }
+
+    let rafId = 0;
+    const tick = () => {
+      const now = performance.now();
+      const nextElapsed = Math.max(0, Math.floor((now - interviewStartedAtRef.current) / 1000));
+      setElapsedSeconds((prev) => (prev === nextElapsed ? prev : nextElapsed));
+
+      if (phaseEndsAtRef.current && !advancingRef.current) {
+        const remainingMs = Math.max(0, phaseEndsAtRef.current - now);
+        const fraction = Math.max(0, Math.min(1, remainingMs / phaseDurationMsRef.current));
+
+        if (phaseBarRef.current) {
+          phaseBarRef.current.style.transform = `scaleX(${fraction.toFixed(4)})`;
         }
-        handleNextQuestion(true);
-        return 0;
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, [stage, phase, question, handleStartSpeaking, handleNextQuestion]);
+
+        const nextRemaining = Math.max(0, Math.ceil(remainingMs / 1000));
+        setPhaseSecondsLeft((prev) => (prev === nextRemaining ? prev : nextRemaining));
+
+        if (remainingMs <= 0 && !phaseExpiredRef.current) {
+          phaseExpiredRef.current = true;
+          if (phaseRef.current === "prep") {
+            handleStartSpeaking();
+          } else {
+            handleNextQuestion(true);
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [stage, handleStartSpeaking, handleNextQuestion]);
 
   const formatClock = (sec) => {
     const m = Math.floor(sec / 60);
@@ -317,7 +367,6 @@ export default function InterviewPage() {
   };
 
   const en = INTERVIEW_I18N.en;
-  const ar = INTERVIEW_I18N.ar;
   const isFinalQuestion = questionNumber >= totalQuestions;
   const qIsArabic = isArabicText(question?.question_text);
   const totalPhaseDuration =
@@ -327,36 +376,13 @@ export default function InterviewPage() {
   return (
     <section className="interview-page">
       <div className="interview-shell">
-        {/* Live No-DB Sandbox Bar */}
-        <div className="sandbox-banner">
-          <span>
-            {testMode
-              ? "🧪 SANDBOX TEST MODE (No DB — Real Webcam + LocalStorage)"
-              : "🌐 LIVE API MODE"}
-          </span>
-          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-            <button type="button" className="btn-secondary-ghost" style={{ padding: "0.3rem 0.7rem", fontSize: "0.8rem" }} onClick={toggleTestMode}>
-              Switch to {testMode ? "Live API" : "No-DB Test Mode"}
-            </button>
-            <Link to="/admin" className="btn-secondary-ghost" style={{ padding: "0.3rem 0.7rem", fontSize: "0.8rem" }}>
-              Admin Dashboard →
-            </Link>
-          </div>
-        </div>
-
         {/* STAGE 1: IDENTITY LOOKUP */}
         {stage === "lookup" && (
           <div className="rift-card">
             <p className="mono" style={{ color: "#ff476a", fontSize: "0.8rem", letterSpacing: "0.2em" }}>{en.kicker}</p>
-            <div className="bilingual-grid" style={{ marginTop: "1rem" }}>
-              <div>
-                <h1 style={{ fontSize: "1.9rem", fontStyle: "normal" }}>{en.lookupTitle}</h1>
-                <p style={{ color: "rgba(255,255,255,0.72)", marginTop: "0.4rem" }}>{en.lookupSub}</p>
-              </div>
-              <div className="ar-text">
-                <h2 style={{ fontSize: "1.6rem", fontStyle: "normal", fontFamily: "Cairo" }}>{ar.lookupTitle}</h2>
-                <p style={{ color: "rgba(255,255,255,0.72)", marginTop: "0.4rem" }}>{ar.lookupSub}</p>
-              </div>
+            <div style={{ marginTop: "1rem" }}>
+              <h1 style={{ fontSize: "1.9rem", fontStyle: "normal" }}>{en.lookupTitle}</h1>
+              <p style={{ color: "rgba(255,255,255,0.72)", marginTop: "0.4rem" }}>{en.lookupSub}</p>
             </div>
 
             <form onSubmit={handleLookup} style={{ marginTop: "1.5rem", display: "flex", flexDirection: "column", gap: "0.9rem" }}>
@@ -376,23 +402,10 @@ export default function InterviewPage() {
                   fontSize: "1.05rem",
                 }}
               />
-              {testMode && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
-                  <span className="mono" style={{ fontSize: "0.8rem", color: "#ffd24a" }}>{en.sampleHint}</span>
-                  <button
-                    type="button"
-                    className="btn-secondary-ghost"
-                    style={{ padding: "0.25rem 0.65rem", fontSize: "0.8rem" }}
-                    onClick={() => setIdentifier("youssef.mansour@gmail.com")}
-                  >
-                    Auto-Fill Demo Student
-                  </button>
-                </div>
-              )}
               {lookupError && <p style={{ color: "#ff7a8a", fontWeight: 600 }}>{lookupError}</p>}
               <div>
                 <button type="submit" className="btn-primary-red" disabled={lookupLoading}>
-                  {lookupLoading ? "Checking..." : `${en.lookupBtn} / ${ar.lookupBtn}`}
+                  {lookupLoading ? "Checking..." : en.lookupBtn}
                 </button>
               </div>
             </form>
@@ -405,49 +418,27 @@ export default function InterviewPage() {
             <p className="mono" style={{ color: "#ffd24a", fontSize: "0.85rem" }}>
               APPLICANT: {student?.name} ({student?.program?.toUpperCase()})
             </p>
-            <div className="bilingual-grid" style={{ marginTop: "1rem" }}>
-              <div className="bilingual-pane">
-                <h2 style={{ fontSize: "1.45rem", fontStyle: "normal", color: "#ff476a" }}>{en.modalTitle}</h2>
-                <div className="rule-list">
-                  <div className="rule-item">
-                    <strong>1. {en.rule1Title}</strong>
-                    <p style={{ color: "rgba(255,255,255,0.78)", fontSize: "0.95rem" }}>{en.rule1Desc}</p>
-                  </div>
-                  <div className="rule-item">
-                    <strong style={{ color: "#ffd24a" }}>2. {en.rule2Title}</strong>
-                    <p style={{ color: "rgba(255,255,255,0.78)", fontSize: "0.95rem" }}>{en.rule2Desc}</p>
-                  </div>
-                  <div className="rule-item">
-                    <strong>3. {en.rule3Title}</strong>
-                    <p style={{ color: "rgba(255,255,255,0.78)", fontSize: "0.95rem" }}>{en.rule3Desc}</p>
-                  </div>
+            <div className="bilingual-pane" style={{ marginTop: "1rem" }}>
+              <h2 style={{ fontSize: "1.45rem", fontStyle: "normal", color: "#ff476a" }}>{en.modalTitle}</h2>
+              <div className="rule-list">
+                <div className="rule-item">
+                  <strong>1. {en.rule1Title}</strong>
+                  <p style={{ color: "rgba(255,255,255,0.78)", fontSize: "0.95rem" }}>{en.rule1Desc}</p>
                 </div>
-              </div>
-
-              <div className="bilingual-pane ar-text">
-                <h2 style={{ fontSize: "1.45rem", fontStyle: "normal", fontFamily: "Cairo", color: "#ff476a" }}>
-                  {ar.modalTitle}
-                </h2>
-                <div className="rule-list">
-                  <div className="rule-item">
-                    <strong>١. {ar.rule1Title}</strong>
-                    <p style={{ color: "rgba(255,255,255,0.78)", fontSize: "0.95rem" }}>{ar.rule1Desc}</p>
-                  </div>
-                  <div className="rule-item">
-                    <strong style={{ color: "#ffd24a" }}>٢. {ar.rule2Title}</strong>
-                    <p style={{ color: "rgba(255,255,255,0.78)", fontSize: "0.95rem" }}>{ar.rule2Desc}</p>
-                  </div>
-                  <div className="rule-item">
-                    <strong>٣. {ar.rule3Title}</strong>
-                    <p style={{ color: "rgba(255,255,255,0.78)", fontSize: "0.95rem" }}>{ar.rule3Desc}</p>
-                  </div>
+                <div className="rule-item">
+                  <strong style={{ color: "#ffd24a" }}>2. {en.rule2Title}</strong>
+                  <p style={{ color: "rgba(255,255,255,0.78)", fontSize: "0.95rem" }}>{en.rule2Desc}</p>
+                </div>
+                <div className="rule-item">
+                  <strong>3. {en.rule3Title}</strong>
+                  <p style={{ color: "rgba(255,255,255,0.78)", fontSize: "0.95rem" }}>{en.rule3Desc}</p>
                 </div>
               </div>
             </div>
 
             <div style={{ marginTop: "1.5rem", display: "flex", justifyContent: "center" }}>
               <button type="button" className="btn-primary-red" onClick={handleAgreeFullscreen}>
-                {en.agreeBtn} / {ar.agreeBtn}
+                {en.agreeBtn}
               </button>
             </div>
           </div>
@@ -456,15 +447,9 @@ export default function InterviewPage() {
         {/* STAGE 3: CAMERA & MICROPHONE STUDIO CHECK */}
         {stage === "studio" && (
           <div className="rift-card">
-            <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem", marginBottom: "1rem" }}>
-              <div>
-                <h2 style={{ fontSize: "1.5rem", fontStyle: "normal" }}>{en.studioTitle}</h2>
-                <p style={{ color: "rgba(255,255,255,0.72)" }}>{en.studioSub}</p>
-              </div>
-              <div className="ar-text" style={{ textAlign: "right" }}>
-                <h2 style={{ fontSize: "1.35rem", fontStyle: "normal", fontFamily: "Cairo" }}>{ar.studioTitle}</h2>
-                <p style={{ color: "rgba(255,255,255,0.72)", fontSize: "0.95rem" }}>{ar.studioSub}</p>
-              </div>
+            <div style={{ marginBottom: "1rem" }}>
+              <h2 style={{ fontSize: "1.5rem", fontStyle: "normal" }}>{en.studioTitle}</h2>
+              <p style={{ color: "rgba(255,255,255,0.72)" }}>{en.studioSub}</p>
             </div>
 
             <div className="studio-grid">
@@ -474,7 +459,7 @@ export default function InterviewPage() {
 
               <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
                 <div>
-                  <label className="mono" style={{ fontSize: "0.8rem", color: "#ff7a8a" }}>{en.camLabel} / {ar.camLabel}</label>
+                  <label className="mono" style={{ fontSize: "0.8rem", color: "#ff7a8a" }}>{en.camLabel}</label>
                   <select
                     value={media.selectedCam}
                     onChange={(e) => {
@@ -490,7 +475,7 @@ export default function InterviewPage() {
                 </div>
 
                 <div>
-                  <label className="mono" style={{ fontSize: "0.8rem", color: "#ff7a8a" }}>{en.micLabel} / {ar.micLabel}</label>
+                  <label className="mono" style={{ fontSize: "0.8rem", color: "#ff7a8a" }}>{en.micLabel}</label>
                   <select
                     value={media.selectedMic}
                     onChange={(e) => {
@@ -528,7 +513,7 @@ export default function InterviewPage() {
                 {statusError && <p style={{ color: "#ff7a8a", fontWeight: 600 }}>{statusError}</p>}
 
                 <div className={`hud-pill ${media.health.cameraOk && media.health.micOk ? "hud-pill--ok" : "hud-pill--warn"}`}>
-                  {media.health.cameraOk && media.health.micOk ? `✓ ${en.hwReady} / ${ar.hwReady}` : en.hwMissing}
+                  {media.health.cameraOk && media.health.micOk ? `✓ ${en.hwReady}` : en.hwMissing}
                 </div>
 
                 <button
@@ -537,7 +522,7 @@ export default function InterviewPage() {
                   disabled={!media.health.cameraOk || !media.health.micOk || actionBusy}
                   onClick={handleStartInterview}
                 >
-                  {actionBusy ? "Starting..." : `${en.startBtn} / ${ar.startBtn}`}
+                  {actionBusy ? "Starting..." : en.startBtn}
                 </button>
               </div>
             </div>
@@ -576,19 +561,19 @@ export default function InterviewPage() {
               <div className={`question-box ${proctor.isViolationOpen ? "is-blurred" : ""}`}>
                 <div>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
-                    <span className="mono" style={{ color: "#ffd24a", fontSize: "0.85rem", letterSpacing: "0.14em" }}>
-                      {(question?.category || "INTERVIEW").toUpperCase()} • P{question?.priority || 1} ({question?.priority_label || "Priority"})
+                    <span className="mono" style={{ color: "#a1a1aa", fontSize: "0.85rem", letterSpacing: "0.14em" }}>
+                      QUESTION {questionNumber} OF {totalQuestions}
                     </span>
-                    <span className="mono" style={{ color: phase === "prep" ? "#ffd24a" : "#34d399", fontWeight: 700 }}>
+                    <span className="mono" style={{ fontVariantNumeric: "tabular-nums", color: phase === "prep" ? "#ffd24a" : "#34d399", fontWeight: 700 }}>
                       {phase === "prep" ? en.prepPhase : en.answeringPhase} • {phaseSecondsLeft}s
                     </span>
                   </div>
 
                   <div className="timer-bar-track" style={{ marginTop: "0.75rem" }}>
                     <div
+                      ref={phaseBarRef}
                       className="timer-bar-fill"
                       style={{
-                        width: `${phasePct}%`,
                         background: phase === "prep" ? "#ffd24a" : phaseSecondsLeft <= 15 ? "#ef4444" : "#34d399",
                       }}
                     />
@@ -607,22 +592,21 @@ export default function InterviewPage() {
                   </div>
                 </div>
 
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.85rem", alignItems: "center", justifyContent: "space-between", borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: "1.25rem" }}>
-                  {phase === "prep" && (
-                    <button type="button" className="btn-secondary-ghost" onClick={handleStartSpeaking}>
-                      {en.startSpeakingBtn} / {ar.startSpeakingBtn}
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.85rem", alignItems: "center", justifyContent: "flex-end", borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: "1.25rem" }}>
+                  {phase === "prep" ? (
+                    <button type="button" className="btn-primary-red" onClick={handleStartSpeaking}>
+                      {en.startSpeakingBtn}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn-primary-red"
+                      disabled={actionBusy}
+                      onClick={() => handleNextQuestion(false)}
+                    >
+                      {isFinalQuestion ? en.finishBtn : en.nextQuestionBtn}
                     </button>
                   )}
-
-                  <button
-                    type="button"
-                    className="btn-primary-red"
-                    disabled={actionBusy}
-                    onClick={() => handleNextQuestion(false)}
-                    style={{ marginLeft: "auto" }}
-                  >
-                    {isFinalQuestion ? `${en.finishBtn} / ${ar.finishBtn}` : `${en.nextQuestionBtn} / ${ar.nextQuestionBtn}`}
-                  </button>
                 </div>
               </div>
 
@@ -666,8 +650,6 @@ export default function InterviewPage() {
                 <div className="proctor-modal" style={{ borderColor: "#ffd24a", maxWidth: "620px", textAlign: "center" }}>
                   <h2 style={{ color: "#ffd24a", fontStyle: "normal" }}>{en.hwLostTitle}</h2>
                   <p style={{ marginTop: "0.5rem" }}>{en.hwLostDesc}</p>
-                  <p className="ar-text" style={{ marginTop: "0.75rem", color: "#ffd24a", fontWeight: 700 }}>{ar.hwLostTitle}</p>
-                  <p className="ar-text">{ar.hwLostDesc}</p>
                 </div>
               </div>
             )}
@@ -687,35 +669,22 @@ export default function InterviewPage() {
             )}
 
             {stage === "completed" && (
-              <div className="bilingual-grid">
-                <div>
-                  <h2 style={{ color: "#34d399", fontStyle: "normal" }}>{en.completedTitle}</h2>
-                  <p style={{ marginTop: "0.5rem", color: "rgba(255,255,255,0.8)" }}>{en.completedDesc}</p>
-                </div>
-                <div className="ar-text">
-                  <h2 style={{ color: "#34d399", fontStyle: "normal", fontFamily: "Cairo" }}>{ar.completedTitle}</h2>
-                  <p style={{ marginTop: "0.5rem", color: "rgba(255,255,255,0.8)" }}>{ar.completedDesc}</p>
-                </div>
+              <div>
+                <h2 style={{ color: "#34d399", fontStyle: "normal" }}>{en.completedTitle}</h2>
+                <p style={{ marginTop: "0.5rem", color: "rgba(255,255,255,0.8)" }}>{en.completedDesc}</p>
               </div>
             )}
 
             {stage === "terminated" && (
-              <div className="bilingual-grid">
-                <div>
-                  <h2 style={{ color: "#ef4444", fontStyle: "normal" }}>{en.terminatedTitle}</h2>
-                  <p style={{ marginTop: "0.5rem", color: "rgba(255,255,255,0.8)" }}>{en.terminatedDesc}</p>
-                </div>
-                <div className="ar-text">
-                  <h2 style={{ color: "#ef4444", fontStyle: "normal", fontFamily: "Cairo" }}>{ar.terminatedTitle}</h2>
-                  <p style={{ marginTop: "0.5rem", color: "rgba(255,255,255,0.8)" }}>{ar.terminatedDesc}</p>
-                </div>
+              <div>
+                <h2 style={{ color: "#ef4444", fontStyle: "normal" }}>{en.terminatedTitle}</h2>
+                <p style={{ marginTop: "0.5rem", color: "rgba(255,255,255,0.8)" }}>{en.terminatedDesc}</p>
               </div>
             )}
 
             {stage !== "completing" && (
               <div style={{ marginTop: "1.5rem", display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
-                <Link to="/admin" className="btn-primary-red">{en.goAdminBtn} / {ar.goAdminBtn}</Link>
-                <Link to="/" className="btn-secondary-ghost">{en.goHomeBtn} / {ar.goHomeBtn}</Link>
+                <Link to="/" className="btn-primary-red">{en.goHomeBtn}</Link>
               </div>
             )}
           </div>
@@ -723,30 +692,22 @@ export default function InterviewPage() {
       </div>
 
       {/* 10-SECOND FULLSCREEN PROCTORING WARNING OVERLAY */}
-      {proctor.isViolationOpen && (stage === "studio" || stage === "live") && (
+      {proctor.isViolationOpen && stage === "live" && (
         <div className="proctor-overlay" role="alertdialog" aria-modal="true">
-          <div className="proctor-modal">
+          <div className="proctor-modal" style={{ textAlign: "center" }}>
             <div className="proctor-countdown">{proctor.secondsLeft.toFixed(1)}s</div>
             <p className="mono" style={{ textAlign: "center", color: "#ff7a8a", marginBottom: "1rem" }}>
               {en.proctorCountdownLabel} • Warnings Logged: {proctor.warningsCount}
             </p>
 
-            <div className="bilingual-grid">
-              <div>
-                <h3 style={{ color: "#ef4444", fontStyle: "normal", fontSize: "1.25rem" }}>⚠️ {en.proctorTitle}</h3>
-                <p style={{ marginTop: "0.5rem", color: "rgba(255,255,255,0.85)" }}>{en.proctorBody}</p>
-              </div>
-              <div className="ar-text">
-                <h3 style={{ color: "#ef4444", fontStyle: "normal", fontFamily: "Cairo", fontSize: "1.25rem" }}>
-                  ⚠️ {ar.proctorTitle}
-                </h3>
-                <p style={{ marginTop: "0.5rem", color: "rgba(255,255,255,0.85)" }}>{ar.proctorBody}</p>
-              </div>
+            <div>
+              <h3 style={{ color: "#ef4444", fontStyle: "normal", fontSize: "1.35rem" }}>⚠️ {en.proctorTitle}</h3>
+              <p style={{ marginTop: "0.5rem", color: "rgba(255,255,255,0.85)" }}>{en.proctorBody}</p>
             </div>
 
             <div style={{ marginTop: "1.5rem", display: "flex", justifyContent: "center" }}>
               <button type="button" className="btn-primary-red" onClick={proctor.handleReturnToFullscreen}>
-                {en.proctorReturnBtn} / {ar.proctorReturnBtn}
+                {en.proctorReturnBtn}
               </button>
             </div>
           </div>

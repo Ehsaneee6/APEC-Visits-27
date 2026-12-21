@@ -130,13 +130,24 @@ export default function ChoosePage() {
       }
 
       const audio = new Audio(ONE_TO_GO_SOUND);
-      audio.play().catch((err) => {
-        console.error("Audio playback failed:", err.name, err.message);
-      });
+      audio.play().catch(() => {});
       clearCache(APPLY_CACHE_KEY);
       clearCache(CHOOSE_CACHE_KEY);
-      navigate("/apply", {
-        state: { submitted: true, formData, preferences, applicantId: result?.id },
+      navigate("/interview", {
+        replace: true,
+        state: {
+          fromRegistration: true,
+          student: {
+            applicant_id: result?.id,
+            name: payload.name,
+            email: payload.email,
+            phone: payload.phone,
+            national_id: payload.national_id,
+            program: payload.program,
+            status: "registered",
+            can_start_interview: true,
+          },
+        },
       });
     } catch (error) {
       setSubmitError(error.message || "Could not complete registration. Please try again.");

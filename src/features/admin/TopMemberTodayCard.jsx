@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { getCrewMemberName } from "@/data/crewCodes";
 
 export default function TopMemberTodayCard({ leaderboard, activeMemberFilter, onSelectMember }) {
@@ -68,30 +69,44 @@ export default function TopMemberTodayCard({ leaderboard, activeMemberFilter, on
           <span className="mono" style={{ fontSize: "0.78rem", color: "rgba(255,255,255,0.65)" }}>
             TODAY&apos;S RUNNERS-UP
           </span>
-          <button
-            type="button"
-            className="member-pill"
-            style={{ padding: "0.25rem 0.6rem", fontSize: "0.78rem" }}
-            onClick={() => setShowAll((v) => !v)}
-          >
-            {showAll ? "Hide Full Board" : "Full Leaderboard"}
-          </button>
+          <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+            <Link
+              to="/ranking"
+              className="member-pill"
+              style={{ padding: "0.25rem 0.6rem", fontSize: "0.78rem", textDecoration: "none" }}
+            >
+              Open Ranking Page →
+            </Link>
+            <button
+              type="button"
+              className="member-pill"
+              style={{ padding: "0.25rem 0.6rem", fontSize: "0.78rem" }}
+              onClick={() => setShowAll((v) => !v)}
+            >
+              {showAll ? "Hide Full Board" : "Full Leaderboard"}
+            </button>
+          </div>
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
           {runnersUp.length > 0 ? (
-            runnersUp.map((m) => (
-              <button
-                key={m.member_code}
-                type="button"
-                className="member-pill"
-                onClick={() => onSelectMember(activeMemberFilter === m.member_code ? "" : m.member_code)}
-              >
-                <span className="mono" style={{ color: "#ffd24a" }}>#{m.rank}</span>
-                <strong>{m.member_code}</strong>
-                <span className="mono" style={{ color: "#34d399" }}>({m.count})</span>
-              </button>
-            ))
+              runnersUp.map((m) => {
+                const fullName = getCrewMemberName(m.member_code);
+                return (
+                  <button
+                    key={m.member_code}
+                    type="button"
+                    className="member-pill"
+                    onClick={() => onSelectMember(activeMemberFilter === m.member_code ? "" : m.member_code)}
+                    title={fullName || m.member_code}
+                  >
+                    <span className="mono" style={{ color: "#ffd24a" }}>#{m.rank}</span>
+                    <strong>{m.member_code}</strong>
+                    {fullName && <span style={{ color: "#d4d4d8", fontSize: "0.85rem" }}>— {fullName}</span>}
+                    <span className="mono" style={{ color: "#34d399" }}>({m.count})</span>
+                  </button>
+                );
+              })
           ) : (
             <span style={{ color: "rgba(255,255,255,0.5)", fontSize: "0.9rem" }}>—</span>
           )}
@@ -102,17 +117,20 @@ export default function TopMemberTodayCard({ leaderboard, activeMemberFilter, on
             <span className="mono" style={{ width: "100%", fontSize: "0.75rem", color: "rgba(255,255,255,0.6)" }}>
               ALL-TIME TOP CODES:
             </span>
-            {allTime.map((m) => (
-              <button
-                key={m.member_code}
-                type="button"
-                className="member-pill"
-                style={{ padding: "0.2rem 0.55rem", fontSize: "0.8rem" }}
-                onClick={() => onSelectMember(activeMemberFilter === m.member_code ? "" : m.member_code)}
-              >
-                #{m.rank} {m.member_code} ({m.count})
-              </button>
-            ))}
+            {allTime.map((m) => {
+              const fullName = getCrewMemberName(m.member_code);
+              return (
+                <button
+                  key={m.member_code}
+                  type="button"
+                  className="member-pill"
+                  style={{ padding: "0.2rem 0.55rem", fontSize: "0.8rem" }}
+                  onClick={() => onSelectMember(activeMemberFilter === m.member_code ? "" : m.member_code)}
+                >
+                  #{m.rank} {m.member_code}{fullName ? ` — ${fullName}` : ""} ({m.count})
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

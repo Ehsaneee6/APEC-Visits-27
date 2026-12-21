@@ -16,6 +16,8 @@ const GOVERNORATE_CODES = new Set([
 
 export const sanitizeName = (value) => value.replace(NAME_FORBIDDEN_CHARS, '').replace(/\s{2,}/g, ' ');
 export const sanitizeDigits = (value, maxLength) => value.replace(/\D/g, '').slice(0, maxLength);
+export const sanitizeIdOrPassport = (value, maxLength = 20) =>
+  value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, maxLength);
 
 export function isValidName(value) {
   const name = value.trim();
@@ -30,18 +32,22 @@ export function isValidPhone(value) {
   return PHONE_PATTERN.test(value.trim());
 }
 
-// 14 digits: C YYMMDD GG SSSS X  (C = 2 for 1900s, 3 for 2000s)
+// Accepts either a valid 14-digit Egyptian National ID (C YYMMDD GG SSSS X)
+// or an alphanumeric Passport Number (6-20 chars, excluding invalid 14-digit numeric IDs).
 export function isValidNationalId(value) {
-  const id = value.trim();
-  if (!/^[23]\d{13}$/.test(id)) return false;
+  const id = String(value || '').trim().toUpperCase();
 
-  const year = (id[0] === '2' ? 1900 : 2000) + Number(id.slice(1, 3));
-  const month = Number(id.slice(3, 5));
-  const day = Number(id.slice(5, 7));
-  const birth = new Date(year, month - 1, day);
-  const isRealDate =
-    birth.getFullYear() === year && birth.getMonth() === month - 1 && birth.getDate() === day;
-  if (!isRealDate || birth > new Date()) return false;
+  if (/^[23]\d{13}$/.test(id)) {
+    const year = (id[0] === '2' ? 1900 : 2000) + Number(id.slice(1, 3));
+    const month = Number(id.slice(3, 5));
+    const day = Number(id.slice(5, 7));
+    const birth = new Date(year, month - 1, day);
+    const isRealDate =
+      birth.getFullYear() === year && birth.getMonth() === month - 1 && birth.getDate() === day;
+    if (!isRealDate || birth > new Date()) return false;
 
-  return GOVERNORATE_CODES.has(id.slice(7, 9));
+    return GOVERNORATE_CODES.has(id.slice(7, 9));
+  }
+
+  return /^[A-Z0-9]{6,20}$/.test(id) && !/^\d{14}$/.test(id);
 }

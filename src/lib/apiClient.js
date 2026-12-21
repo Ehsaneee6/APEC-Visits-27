@@ -1,8 +1,22 @@
 import { API_BASE_URL } from "./api";
 import { handleTestRequest, isTestModeEnabled } from "./testModeStore";
 
+/**
+ * In Test Mode, only interview recording & video storage endpoints call the real
+ * backend server API so recorded videos are stored on the server. All applicant
+ * status edits, bulk updates, evaluations, and question bank edits remain mocked.
+ */
+function shouldUseLiveServerInTestMode(path) {
+  const clean = path.replace(/^\/api/, "");
+  return (
+    clean === "/interviews" ||
+    clean.startsWith("/interviews/") ||
+    clean.startsWith("/recordings/")
+  );
+}
+
 export async function apiRequest(path, { method = "GET", body, headers = {}, query = {}, interviewToken } = {}) {
-  if (isTestModeEnabled()) {
+  if (isTestModeEnabled() && !shouldUseLiveServerInTestMode(path)) {
     return handleTestRequest(method, path, body, query);
   }
 

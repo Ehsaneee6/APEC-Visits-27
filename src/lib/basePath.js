@@ -1,4 +1,4 @@
-const KNOWN_ROUTES = ["/apply", "/choose", "/interview", "/admin", "/dashboard", "/feedback"];
+const KNOWN_ROUTES = ["/apply", "/choose", "/interview", "/admin", "/dashboard", "/feedback", "/ranking", "/leaderboard"];
 
 /**
  * Dynamically detects the Hostinger subfolder (e.g. "/visits27", "/visits27_test", or "")

@@ -4,7 +4,7 @@ import "./layout/Footer.css";
 
 const CONTACTS = [
   { label: "@apeceg", href: "https://www.instagram.com/apeceg/", icon: "instagram" },
-  { label: "@apecans", href: "https://www.facebook.com/APECeg", icon: "facebook" },
+  { label: "APEC", href: "https://www.facebook.com/APECeg", icon: "facebook" },
   { label: "apeceg.com", href: "https://apeceg.com/", icon: "globe" },
 ];
 
@@ -68,10 +68,16 @@ export default function Footer() {
           <p className="apec-footer__heading">Partners &amp; supporters</p>
           <ul className="apec-footer__partners">
             {PARTNERS.map((p) => (
-              <li key={p.name} className="apec-footer__partner">
-                <a href={p.href} target="_blank" rel="noreferrer">
-                  <img src={p.src} alt={p.name} loading="lazy" />
-                </a>
+              <li
+                key={p.name}
+                className={`apec-footer__partner-item`}
+              >
+                <div className={`apec-footer__partner apec-footer__partner--${p.name.toLowerCase()}`}>
+                  <a href={p.href} target="_blank" rel="noreferrer">
+                    <img src={p.src} alt={p.name} loading="lazy" />
+                  </a>
+                </div>
+                {p.role && <span className="apec-footer__partner-role">{p.role}</span>}
               </li>
             ))}
           </ul>

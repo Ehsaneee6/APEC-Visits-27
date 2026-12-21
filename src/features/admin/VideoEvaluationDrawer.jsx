@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { apiRequest } from "@/lib/apiClient";
+import { isArabicText } from "@/features/interview/interviewI18n";
 import YouTubeStylePlayer from "./YouTubeStylePlayer";
 
 export default function VideoEvaluationDrawer({ applicant, meeting, existingEval, onClose, onSaved }) {
@@ -14,11 +15,12 @@ export default function VideoEvaluationDrawer({ applicant, meeting, existingEval
   const [currentPlaySec, setCurrentPlaySec] = useState(0);
 
   const [form, setForm] = useState({
-    ethics_rating: existingEval?.ethics_rating || 5,
-    commitment_rating: existingEval?.commitment_rating || 5,
-    communication_rating: existingEval?.communication_rating || 5,
-    flexibility_rating: existingEval?.flexibility_rating || 5,
-    presentation_rating: existingEval?.presentation_rating || 5,
+    ethics_rating: existingEval?.ethics_rating ?? 5,
+    commitment_rating: existingEval?.commitment_rating ?? 5,
+    communication_rating: existingEval?.communication_rating ?? 5,
+    flexibility_rating: existingEval?.flexibility_rating ?? 5,
+    presentation_rating: existingEval?.presentation_rating ?? 5,
+    eager_to_learn_rating: existingEval?.eager_to_learn_rating ?? 5,
     notes_text: existingEval?.notes_text || "",
     evaluation_status: existingEval?.evaluation_status || (["accepted", "waiting1", "waiting2", "rejected"].includes(applicant.status) ? applicant.status : "accepted"),
   });
@@ -178,7 +180,19 @@ export default function VideoEvaluationDrawer({ applicant, meeting, existingEval
                         <span>Q{idx + 1} • {ch.category} • P{ch.priority}</span>
                         <span>{formatSec(ch.video_start_offset_sec)} → {formatSec(ch.video_end_offset_sec)}</span>
                       </div>
-                      <div style={{ marginTop: "0.2rem", fontSize: "0.95rem" }}>{ch.question_text}</div>
+                      <div
+                        dir={isArabicText(ch.question_text) ? "rtl" : "ltr"}
+                        style={{
+                          marginTop: "0.2rem",
+                          fontSize: "0.95rem",
+                          textAlign: isArabicText(ch.question_text) ? "right" : "left",
+                          fontFamily: isArabicText(ch.question_text) ? '"Cairo", system-ui, sans-serif' : undefined,
+                          lineHeight: isArabicText(ch.question_text) ? 1.6 : undefined,
+                          unicodeBidi: "plaintext",
+                        }}
+                      >
+                        {ch.question_text}
+                      </div>
                     </button>
                   );
                 })}
@@ -203,20 +217,23 @@ export default function VideoEvaluationDrawer({ applicant, meeting, existingEval
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "0.65rem" }}>
             {[
-              ["ethics_rating", "Ethics"],
-              ["commitment_rating", "Commitment"],
-              ["communication_rating", "Communication"],
-              ["flexibility_rating", "Flexibility"],
-              ["presentation_rating", "Presentation"],
-            ].map(([field, label]) => (
+              ["ethics_rating", "Ethics", [5, 0]],
+              ["commitment_rating", "Commitment", [5, 0]],
+              ["communication_rating", "Communication", [5, 4, 3, 2, 1, 0]],
+              ["flexibility_rating", "Flexibility", [5, 4, 3, 2, 1, 0]],
+              ["presentation_rating", "Presentation", [5, 4, 3, 2, 1, 0]],
+              ["eager_to_learn_rating", "Eager to Learn", [5, 4, 3, 2, 1, 0]],
+            ].map(([field, label, options]) => (
               <label key={field} style={{ display: "flex", flexDirection: "column", gap: "0.25rem", fontSize: "0.85rem" }}>
-                <span className="mono">{label} (1–5)</span>
+                <span className="mono">
+                  {label} ({options.length === 2 ? "0 or 5" : "0–5"})
+                </span>
                 <select
                   value={form[field]}
                   onChange={(e) => setForm((f) => ({ ...f, [field]: Number(e.target.value) }))}
                   style={{ height: "38px", background: "#140a10", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", borderRadius: "4px", padding: "0 0.5rem" }}
                 >
-                  {[5, 4, 3, 2, 1].map((n) => (
+                  {options.map((n) => (
                     <option key={n} value={n}>{n} / 5</option>
                   ))}
                 </select>

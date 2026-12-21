@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "./AdminPage.css";
 import { apiRequest } from "@/lib/apiClient";
 import { subscribeChannel } from "@/lib/interviewSocket";
-import { isTestModeEnabled, resetTestDatabase, setTestModeEnabled } from "@/lib/testModeStore";
+import { isTestModeEnabled, resetTestDatabase } from "@/lib/testModeStore";
 import universitiesJson from "@/data/universities.json";
 import facultiesJson from "@/data/faculties.json";
 import majorsJson from "@/data/majors.json";
@@ -13,6 +13,8 @@ import StatusKpiStrip, { STATUS_META } from "./StatusKpiStrip";
 import ApplicantDossierCard from "./ApplicantDossierCard";
 import VideoEvaluationDrawer from "./VideoEvaluationDrawer";
 import QuestionBankManager from "./QuestionBankManager";
+import VideosLibraryTab from "./VideosLibraryTab";
+import CompaniesManager from "./CompaniesManager";
 
 function buildLookup(arr) {
   const map = new Map();
@@ -22,18 +24,36 @@ function buildLookup(arr) {
   return map;
 }
 
-export default function AdminPage() {
-  const [testMode, setTestMode] = useState(() => isTestModeEnabled());
-  const [tab, setTab] = useState("applicants"); // applicants | questions
+const ADMIN_PASSCODE = "220703";
+const ADMIN_AUTH_KEY = "apec27_admin_unlocked_v1";
+
+export default function AdminPage({ initialTab = "applicants" }) {
+  const testMode = isTestModeEnabled();
+  const [unlocked, setUnlocked] = useState(() => {
+    try {
+      return sessionStorage.getItem(ADMIN_AUTH_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [passInput, setPassInput] = useState("");
+  const [passError, setPassError] = useState("");
+  const [tab, setTab] = useState(initialTab); // applicants | videos | questions | companies
   const [summary, setSummary] = useState(null);
   const [leaderboard, setLeaderboard] = useState(null);
   const [applicants, setApplicants] = useState([]);
   const [meetings, setMeetings] = useState([]);
   const [evaluations, setEvaluations] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [companies, setCompanies] = useState([]);
   const [visitsList, setVisitsList] = useState([]);
+  const [visitsLoadedFor, setVisitsLoadedFor] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [exportingCsv, setExportingCsv] = useState(false);
+  const [exportLabel, setExportLabel] = useState("");
+  const loadingRef = useRef(false);
+  const visitsLoadingRef = useRef(false);
 
   const [statusFilter, setStatusFilter] = useState("");
   const [programFilter, setProgramFilter] = useState("");
@@ -44,10 +64,12 @@ export default function AdminPage() {
 
   const catalogMaps = useMemo(
     () => {
+      const companiesById = buildLookup(companies);
       const visitsMap = new Map();
       (Array.isArray(visitsList) ? visitsList : []).forEach((v) => {
         if (v?.id != null) {
-          visitsMap.set(Number(v.id), v.company_name || v.visit_name || `Visit #${v.id}`);
+          const companyName = v.company_name || companiesById.get(Number(v.company_id)) || v.visit_name;
+          visitsMap.set(Number(v.id), companyName || `Visit #${v.id}`);
         }
       });
 
@@ -59,28 +81,54 @@ export default function AdminPage() {
         visits: visitsMap,
       };
     },
-    [visitsList],
+    [visitsList, companies],
   );
 
+  const loadVisitsSequentially = useCallback(async (compData) => {
+    if (!compData?.length || visitsLoadingRef.current) return;
+    const compKey = compData.map((c) => `${c.id}:${c.visits_count ?? ""}`).join("|");
+    if (compKey === visitsLoadedFor) return;
+
+    visitsLoadingRef.current = true;
+    setVisitsLoadedFor(compKey);
+    try {
+      const merged = [];
+      for (const c of compData) {
+        try {
+          const r = await apiRequest(`/api/companies/${c.id}/visits`);
+          const rows = Array.isArray(r?.data) ? r.data : [];
+          rows.forEach((v) => merged.push({ ...v, company_name: c.name }));
+        } catch {
+          // continue loading remaining companies
+        }
+      }
+      if (merged.length > 0) setVisitsList(merged);
+    } finally {
+      visitsLoadingRef.current = false;
+    }
+  }, [visitsLoadedFor]);
+
   const loadAll = useCallback(async () => {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
     setLoading(true);
     setError("");
     try {
-      const [sumRes, lbRes, appRes, mtRes, evalRes, catRes, visitsRes] = await Promise.all([
-        apiRequest("/api/applicants/status/summary"),
-        apiRequest("/api/applicants/referrals/leaderboard"),
-        apiRequest("/api/applicants", {
-          query: {
-            status: statusFilter,
-            program: programFilter,
-            referred_by: memberFilter,
-            search: searchTerm,
-          },
-        }),
+      const sumRes = await apiRequest("/api/applicants/status/summary");
+      const lbRes = await apiRequest("/api/applicants/referrals/leaderboard");
+      const appRes = await apiRequest("/api/applicants", {
+        query: {
+          status: statusFilter,
+          program: programFilter,
+          referred_by: memberFilter,
+          search: searchTerm,
+        },
+      });
+      const [mtRes, evalRes, catRes, compRes] = await Promise.all([
         apiRequest("/api/interviews"),
         apiRequest("/api/evaluations"),
         apiRequest("/api/question-categories", { query: { include_questions: 1 } }),
-        apiRequest("/api/visits").catch(() => ({ data: [] })),
+        apiRequest("/api/companies").catch(() => ({ data: [] })),
       ]);
 
       setSummary(sumRes);
@@ -89,35 +137,42 @@ export default function AdminPage() {
       setMeetings(mtRes?.data?.data || []);
       setEvaluations(evalRes?.data?.data || []);
       setCategories(catRes?.data || []);
-      setVisitsList(visitsRes?.data || []);
+      const compData = compRes?.data || [];
+      setCompanies(compData);
+
+      // Load company visit mappings sequentially in background to avoid Hostinger concurrency limits
+      loadVisitsSequentially(compData);
     } catch (err) {
-      setError(err.message || "Could not load dashboard data. Try enabling No-DB Test Mode.");
+      setError(err.message || "Could not load dashboard data.");
     } finally {
+      loadingRef.current = false;
       setLoading(false);
     }
-  }, [statusFilter, programFilter, memberFilter, searchTerm]);
+  }, [statusFilter, programFilter, memberFilter, searchTerm, loadVisitsSequentially]);
 
   useEffect(() => {
+    if (!unlocked) return;
     loadAll();
-  }, [loadAll]);
+  }, [loadAll, unlocked]);
 
   useEffect(() => {
+    if (!unlocked) return;
     const unsub = subscribeChannel("private-admin.interviews", {
       onEvent: () => loadAll(),
     });
 
-    // Pure HTTP REST live auto-refresh every 15s when not in Test Mode
+    // Pure HTTP REST live auto-refresh every 30s when not in Test Mode
     const poll = !testMode
       ? setInterval(() => {
           loadAll();
-        }, 15000)
+        }, 30000)
       : null;
 
     return () => {
       unsub();
       if (poll) clearInterval(poll);
     };
-  }, [loadAll, testMode]);
+  }, [loadAll, testMode, unlocked]);
 
   const meetingByApplicant = useMemo(() => {
     const map = new Map();
@@ -153,18 +208,222 @@ export default function AdminPage() {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
-  const toggleTestMode = () => {
-    const next = !testMode;
-    setTestModeEnabled(next);
-    setTestMode(next);
-    setSelectedIds([]);
-  };
-
   const handleResetDemo = () => {
     resetTestDatabase();
     setSelectedIds([]);
     loadAll();
   };
+
+  const handleExportCsv = async () => {
+    if (exportingCsv) return;
+    setExportingCsv(true);
+    setExportLabel("Preparing...");
+    setError("");
+    try {
+      // Ensure visit -> company names map is loaded before building CSV
+      let visitsMap = catalogMaps.visits;
+      if ((!visitsMap || visitsMap.size === 0) && companies.length > 0) {
+        const tempMap = new Map();
+        for (const c of companies) {
+          try {
+            const r = await apiRequest(`/api/companies/${c.id}/visits`);
+            (r?.data || []).forEach((v) => tempMap.set(Number(v.id), c.name));
+          } catch {
+            // ignore individual company error
+          }
+        }
+        visitsMap = tempMap;
+      }
+
+      const allRows = [];
+      let page = 1;
+      while (true) {
+        setExportLabel(`Page ${page}...`);
+        const res = await apiRequest("/api/applicants", { query: { page } });
+        const pageObj = res?.data;
+        const rows = Array.isArray(pageObj?.data) ? pageObj.data : Array.isArray(pageObj) ? pageObj : [];
+        if (rows.length === 0) break;
+        allRows.push(...rows);
+        if (!pageObj?.next_page_url) break;
+        page += 1;
+      }
+
+      const esc = (val) => {
+        const s = val == null ? "" : String(val);
+        return `"${s.replace(/"/g, '""')}"`;
+      };
+
+      const headers = [
+        "ID",
+        "Name",
+        "Email",
+        "Phone",
+        "National_ID_Passport",
+        "Program",
+        "Status",
+        "University",
+        "Faculty",
+        "Major",
+        "Year",
+        "First_Preference",
+        "Second_Preference",
+        "Third_Preference",
+        "Preference_Percentage",
+        "Slot_ID",
+        "Referred_By",
+        "Heard_About_Us",
+        "Created_At",
+      ];
+
+      const lines = [headers.map(esc).join(",")];
+      allRows.forEach((a) => {
+        const univ = catalogMaps.universities.get(Number(a.university_id)) || a.other_university || "";
+        const fac = catalogMaps.faculties.get(Number(a.faculty_id)) || a.other_faculty || "";
+        const maj = catalogMaps.majors.get(Number(a.major_id)) || "";
+        const yr = catalogMaps.years.get(Number(a.year_id)) || "";
+        const prefName = (id) => {
+          if (!id) return "";
+          return visitsMap.get(Number(id)) || `Visit #${id}`;
+        };
+
+        lines.push(
+          [
+            a.id,
+            a.name,
+            a.email,
+            a.phone ? `'${a.phone}` : "",
+            a.national_id ? `'${a.national_id}` : "",
+            a.program,
+            a.status,
+            univ,
+            fac,
+            maj,
+            yr,
+            prefName(a.first_preference),
+            prefName(a.second_preference),
+            prefName(a.third_preference),
+            a.preference_percentage,
+            a.slot_id ?? "",
+            a.referred_by ?? "",
+            a.heard_about_us ?? "",
+            a.created_at ?? "",
+          ]
+            .map(esc)
+            .join(","),
+        );
+      });
+
+      // UTF-8 BOM ensures Arabic names open cleanly in Excel
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const today = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = `apec27_students_${today}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err.message || "Could not export students CSV.");
+    } finally {
+      setExportingCsv(false);
+      setExportLabel("");
+    }
+  };
+
+  const handleUnlock = (e) => {
+    e.preventDefault();
+    if (passInput.trim() === ADMIN_PASSCODE) {
+      setPassError("");
+      setPassInput("");
+      try {
+        sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
+      } catch {
+        // ignore storage errors
+      }
+      setUnlocked(true);
+    } else {
+      setPassError("Incorrect passcode. Please try again.");
+    }
+  };
+
+  const handleLock = () => {
+    try {
+      sessionStorage.removeItem(ADMIN_AUTH_KEY);
+    } catch {
+      // ignore storage errors
+    }
+    setUnlocked(false);
+    setPassInput("");
+    setPassError("");
+  };
+
+  if (!unlocked) {
+    return (
+      <section className="admin-page" style={{ display: "grid", placeItems: "center", minHeight: "100vh", padding: "6rem 1.25rem 3rem" }}>
+        <form
+          onSubmit={handleUnlock}
+          style={{
+            width: "100%",
+            maxWidth: "420px",
+            padding: "2rem 1.75rem",
+            borderRadius: "8px",
+            border: "1px solid #26222b",
+            borderTop: "3px solid #d71f2f",
+            background: "#0e0c12",
+            display: "flex",
+            flexDirection: "column",
+            gap: "1rem",
+          }}
+        >
+          <div>
+            <span className="mono" style={{ color: "#ff476a", fontSize: "0.74rem", letterSpacing: "0.2em" }}>
+              APEC 27 // RESTRICTED ACCESS
+            </span>
+            <h1 style={{ fontSize: "1.65rem", fontStyle: "normal", margin: "0.3rem 0 0", color: "#fff" }}>
+              Admin Dashboard Login
+            </h1>
+            <p style={{ color: "#a1a1aa", fontSize: "0.95rem", marginTop: "0.35rem" }}>
+              Enter the admin passcode to continue.
+            </p>
+          </div>
+
+          <input
+            type="password"
+            inputMode="numeric"
+            autoFocus
+            value={passInput}
+            onChange={(e) => {
+              setPassInput(e.target.value);
+              if (passError) setPassError("");
+            }}
+            placeholder="Enter passcode"
+            style={{
+              height: "44px",
+              padding: "0 0.9rem",
+              borderRadius: "4px",
+              border: passError ? "1px solid #ef4444" : "1px solid #2b2633",
+              background: "#070509",
+              color: "#fff",
+              fontSize: "1.05rem",
+              letterSpacing: "0.18em",
+            }}
+          />
+
+          {passError && (
+            <p className="mono" style={{ color: "#ff7a8a", fontSize: "0.8rem", margin: 0 }}>
+              {passError}
+            </p>
+          )}
+
+          <button type="submit" className="admin-tab is-active" style={{ height: "44px", width: "100%", fontSize: "0.9rem" }}>
+            Unlock Dashboard →
+          </button>
+        </form>
+      </section>
+    );
+  }
 
   return (
     <section className="admin-page">
@@ -181,22 +440,27 @@ export default function AdminPage() {
           </div>
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.55rem", alignItems: "center" }}>
-            <button
-              type="button"
-              onClick={toggleTestMode}
-              className={`admin-tab ${testMode ? "is-active" : ""}`}
-              style={testMode ? { borderColor: "#ffd24a", color: "#ffd24a" } : {}}
-            >
-              {testMode ? "🧪 No-DB Test Mode: ON" : "🌐 Live API Mode"}
-            </button>
             {testMode && (
               <button type="button" onClick={handleResetDemo} className="admin-tab">
                 ↻ Reset Demo Data
               </button>
             )}
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              disabled={exportingCsv}
+              className="admin-tab"
+              style={{ borderColor: "#22c55e", color: "#86efac" }}
+              title="Export all students to CSV"
+            >
+              {exportingCsv ? `Exporting ${exportLabel}` : "⬇ Export CSV"}
+            </button>
             <Link to="/interview" className="admin-tab is-active">
               🎥 Launch Student Interview
             </Link>
+            <button type="button" onClick={handleLock} className="admin-tab" title="Lock admin dashboard">
+              Lock
+            </button>
           </div>
         </div>
 
@@ -205,22 +469,24 @@ export default function AdminPage() {
           <button type="button" className={`admin-tab ${tab === "applicants" ? "is-active" : ""}`} onClick={() => setTab("applicants")}>
             Applicants &amp; Status Cards
           </button>
+          <button type="button" className={`admin-tab ${tab === "videos" ? "is-active" : ""}`} onClick={() => setTab("videos")}>
+            Interviews Videos ({meetings.length})
+          </button>
           <button type="button" className={`admin-tab ${tab === "questions" ? "is-active" : ""}`} onClick={() => setTab("questions")}>
             Question Bank &amp; Priorities
+          </button>
+          <button type="button" className={`admin-tab ${tab === "companies" ? "is-active" : ""}`} onClick={() => setTab("companies")}>
+            Companies ({companies.length})
           </button>
         </div>
 
         {error && (
           <div style={{ padding: "0.9rem 1rem", borderRadius: "6px", border: "1px solid #ef4444", background: "rgba(239,68,68,0.14)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
             <span>{error}</span>
-            {!testMode && (
-              <button type="button" onClick={toggleTestMode} className="admin-tab is-active">
-                Switch to No-DB Test Mode
-              </button>
-            )}
           </div>
         )}
 
+        <div key={tab} className="tab-panel-enter">
         {tab === "applicants" && (
           <>
             {/* Top Member Code Today Spotlight Card */}
@@ -243,7 +509,7 @@ export default function AdminPage() {
                 type="search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search name, email, phone, or National ID..."
+                placeholder="Search name, email, phone, National ID, or Passport..."
                 style={{ flex: "1 1 260px", height: "40px", padding: "0 0.85rem", background: "#070306", color: "#fff", border: "1px solid rgba(255,255,255,0.18)", borderRadius: "4px" }}
               />
               <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
@@ -285,9 +551,23 @@ export default function AdminPage() {
           </>
         )}
 
+        {tab === "videos" && (
+          <VideosLibraryTab
+            meetings={meetings}
+            applicants={applicants}
+            evaluations={evaluations}
+            onRefresh={loadAll}
+          />
+        )}
+
         {tab === "questions" && (
           <QuestionBankManager categories={categories} onRefresh={loadAll} />
         )}
+
+        {tab === "companies" && (
+          <CompaniesManager companies={companies} onRefresh={loadAll} />
+        )}
+        </div>
       </div>
 
       {/* Floating Bulk Status Dock */}

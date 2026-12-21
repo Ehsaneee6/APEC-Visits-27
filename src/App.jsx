@@ -12,6 +12,7 @@ import ApplyPage from "./features/forms/ApplyPage.jsx";
 import ChoosePage from "./features/nexus/ChoosePage.jsx";
 import AdminPage from "./features/admin/AdminPage.jsx";
 import InterviewPage from "./features/interview/InterviewPage.jsx";
+import LeaderboardPage from "./features/leaderboard/LeaderboardPage.jsx";
 import NotFound from "./features/NotFound.jsx";
 
 function SiteLayout({ children }) {
@@ -58,7 +59,11 @@ function AppRoutes() {
         <Route path="/choose" element={<SiteLayout><ChoosePage /></SiteLayout>} />
         <Route path="/interview" element={<SiteLayout><InterviewPage /></SiteLayout>} />
         <Route path="/admin" element={<SiteLayout><AdminPage /></SiteLayout>} />
+        <Route path="/admin/companies" element={<SiteLayout><AdminPage initialTab="companies" /></SiteLayout>} />
         <Route path="/dashboard" element={<SiteLayout><AdminPage /></SiteLayout>} />
+        <Route path="/ranking" element={<SiteLayout><LeaderboardPage /></SiteLayout>} />
+        <Route path="/leaderboard" element={<SiteLayout><LeaderboardPage /></SiteLayout>} />
+        <Route path="/highboard" element={<SiteLayout><LeaderboardPage allowAllTime /></SiteLayout>} />
         <Route path="/feedback" element={<FeedbackPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

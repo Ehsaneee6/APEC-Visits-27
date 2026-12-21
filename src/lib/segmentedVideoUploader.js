@@ -1,78 +1,5 @@
 import { apiRequest } from "./apiClient";
 
-const DB_NAME = "apec27_interview_chunks";
-const STORE_NAME = "segments";
-
-function openChunkDb() {
-  return new Promise((resolve, reject) => {
-    if (typeof indexedDB === "undefined") return resolve(null);
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME, { keyPath: "key" });
-      }
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-async function saveSegmentToIdb(key, record) {
-  try {
-    const db = await openChunkDb();
-    if (!db) return;
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).put({ key, ...record });
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-  } catch {
-    // non-fatal if storage restricted
-  }
-}
-
-async function getSegmentFromIdb(key) {
-  try {
-    const db = await openChunkDb();
-    if (!db) return null;
-    return await new Promise((resolve) => {
-      const tx = db.transaction(STORE_NAME, "readonly");
-      const req = tx.objectStore(STORE_NAME).get(key);
-      req.onsuccess = () => resolve(req.result || null);
-      req.onerror = () => resolve(null);
-    });
-  } catch {
-    return null;
-  }
-}
-
-async function deleteRecordingFromIdb(recordingUuid) {
-  try {
-    const db = await openChunkDb();
-    if (!db) return;
-    await new Promise((resolve) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      const store = tx.objectStore(STORE_NAME);
-      const req = store.openCursor();
-      req.onsuccess = () => {
-        const cursor = req.result;
-        if (cursor) {
-          if (String(cursor.key).startsWith(`${recordingUuid}:`)) {
-            cursor.delete();
-          }
-          cursor.continue();
-        }
-      };
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    });
-  } catch {
-    // ignore
-  }
-}
-
 export function pickSupportedRecorderMime() {
   if (typeof MediaRecorder === "undefined") return "";
   const candidates = [
@@ -98,14 +25,15 @@ async function computeSha256(blob) {
 }
 
 /**
- * Manages MediaRecorder 5s segmented uploads with IndexedDB persistence,
- * exponential-backoff retries, and missing-segment reconciliation on complete.
+ * Uploads MediaRecorder 5s video segments directly to the backend server storage API
+ * with in-memory retry & missing-segment reconciliation (no browser IndexedDB storage).
  */
 export function createSegmentedUploader({ meetingUuid, recordingUuid, interviewToken, onProgress }) {
   let nextIndex = 0;
   let uploadedCount = 0;
   let pendingCount = 0;
   const inFlight = new Set();
+  const pendingRetryBuffers = new Map();
 
   const notify = () => {
     onProgress?.({ totalCreated: nextIndex, uploadedCount, pendingCount });
@@ -127,6 +55,7 @@ export function createSegmentedUploader({ meetingUuid, recordingUuid, interviewT
           interviewToken,
         });
         uploadedCount += 1;
+        pendingRetryBuffers.delete(index);
         return;
       } catch (err) {
         if (attempt === delays.length) throw err;
@@ -143,11 +72,11 @@ export function createSegmentedUploader({ meetingUuid, recordingUuid, interviewT
 
     const task = (async () => {
       const sha256 = await computeSha256(blob);
-      await saveSegmentToIdb(`${recordingUuid}:${index}`, { blob, durationMs, sha256 });
+      pendingRetryBuffers.set(index, { blob, durationMs, sha256 });
       await uploadWithRetry(index, blob, durationMs, sha256);
     })()
       .catch(() => {
-        // Missing chunks are reconciled on complete()
+        // Missing chunks are reconciled from memory on finalize()
       })
       .finally(() => {
         pendingCount = Math.max(0, pendingCount - 1);
@@ -175,12 +104,12 @@ export function createSegmentedUploader({ meetingUuid, recordingUuid, interviewT
           termination_reason: terminationReason,
         },
       });
-      await deleteRecordingFromIdb(recordingUuid);
+      pendingRetryBuffers.clear();
       return res;
     } catch (err) {
       if (err?.status === 422 && Array.isArray(err.data?.missing_segments)) {
         for (const missingIdx of err.data.missing_segments) {
-          const cached = await getSegmentFromIdb(`${recordingUuid}:${missingIdx}`);
+          const cached = pendingRetryBuffers.get(missingIdx);
           if (cached?.blob) {
             await uploadWithRetry(missingIdx, cached.blob, cached.durationMs || 5000, cached.sha256);
           }
@@ -195,7 +124,7 @@ export function createSegmentedUploader({ meetingUuid, recordingUuid, interviewT
             termination_reason: terminationReason,
           },
         });
-        await deleteRecordingFromIdb(recordingUuid);
+        pendingRetryBuffers.clear();
         return retryRes;
       }
       throw err;

@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { apiRequest } from "@/lib/apiClient";
+import { isArabicText } from "@/features/interview/interviewI18n";
 
 const PRIORITY_BADGES = {
-  1: { label: "P1 Critical", color: "#ff476a" },
-  2: { label: "P2 High", color: "#ffd24a" },
-  3: { label: "P3 Medium", color: "#38bdf8" },
-  4: { label: "P4 Low", color: "#9ca3af" },
+  1: { label: "P1 Critical (Must Ask)", short: "P1 Critical", color: "#ff476a" },
+  2: { label: "P2 High", short: "P2 High", color: "#facc15" },
+  3: { label: "P3 Medium", short: "P3 Medium", color: "#7dd3fc" },
+  4: { label: "P4 Low (Optional)", short: "P4 Low", color: "#a1a1aa" },
 };
 
 const inputStyle = {
@@ -13,13 +14,24 @@ const inputStyle = {
   padding: "0 0.65rem",
   background: "#0a070c",
   color: "#fff",
-  border: "1px solid rgba(255,255,255,0.2)",
+  border: "1px solid #2b2633",
   borderRadius: "4px",
   width: "100%",
 };
 
+const labelStyle = {
+  display: "block",
+  fontFamily: '"Share Tech Mono", monospace',
+  fontSize: "0.7rem",
+  color: "#a1a1aa",
+  textTransform: "uppercase",
+  letterSpacing: "0.06em",
+  marginBottom: "0.25rem",
+};
+
 export default function QuestionBankManager({ categories, onRefresh }) {
   const [catName, setCatName] = useState("");
+  const [catDesc, setCatDesc] = useState("");
   const [catOrder, setCatOrder] = useState(1);
   const [catMax, setCatMax] = useState("");
 
@@ -33,7 +45,7 @@ export default function QuestionBankManager({ categories, onRefresh }) {
   });
 
   const [editingCatId, setEditingCatId] = useState(null);
-  const [catEditForm, setCatEditForm] = useState({ name: "", display_order: 1, max_questions_per_interview: "" });
+  const [catEditForm, setCatEditForm] = useState({ name: "", description: "", display_order: 1, max_questions_per_interview: "" });
 
   const [editingQId, setEditingQId] = useState(null);
   const [qEditForm, setQEditForm] = useState({
@@ -49,6 +61,30 @@ export default function QuestionBankManager({ categories, onRefresh }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  const stats = useMemo(() => {
+    let totalQ = 0;
+    let activeQ = 0;
+    let estSec = 0;
+
+    categories.forEach((c) => {
+      const qs = c.questions || [];
+      totalQ += qs.length;
+      const activeList = qs.filter((q) => q.is_active !== false).sort((a, b) => a.priority - b.priority);
+      activeQ += activeList.length;
+      const picked = c.max_questions_per_interview ? activeList.slice(0, c.max_questions_per_interview) : activeList;
+      picked.forEach((q) => {
+        estSec += Number(q.prep_time_seconds || 0) + Number(q.answer_time_seconds || 0);
+      });
+    });
+
+    return {
+      categoriesCount: categories.length,
+      totalQuestions: totalQ,
+      activeQuestions: activeQ,
+      estMinutes: Math.max(1, Math.round(estSec / 60)),
+    };
+  }, [categories]);
+
   const handleAddCategory = async (e) => {
     e.preventDefault();
     if (!catName.trim()) return;
@@ -59,11 +95,13 @@ export default function QuestionBankManager({ categories, onRefresh }) {
         method: "POST",
         body: {
           name: catName.trim(),
+          description: catDesc.trim() || null,
           display_order: Number(catOrder),
           max_questions_per_interview: catMax ? Number(catMax) : null,
         },
       });
       setCatName("");
+      setCatDesc("");
       setCatMax("");
       onRefresh();
     } catch (err) {
@@ -77,6 +115,7 @@ export default function QuestionBankManager({ categories, onRefresh }) {
     setEditingCatId(cat.id);
     setCatEditForm({
       name: cat.name,
+      description: cat.description || "",
       display_order: cat.display_order || 1,
       max_questions_per_interview: cat.max_questions_per_interview ?? "",
     });
@@ -91,6 +130,7 @@ export default function QuestionBankManager({ categories, onRefresh }) {
         method: "PATCH",
         body: {
           name: catEditForm.name.trim(),
+          description: catEditForm.description.trim() || null,
           display_order: Number(catEditForm.display_order),
           max_questions_per_interview: catEditForm.max_questions_per_interview
             ? Number(catEditForm.max_questions_per_interview)
@@ -195,105 +235,194 @@ export default function QuestionBankManager({ categories, onRefresh }) {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-      {error && <p style={{ color: "#ff7a8a", fontWeight: 700 }}>{error}</p>}
+    <div style={{ display: "flex", flexDirection: "column", gap: "1.15rem" }}>
+      {/* Instructions & Live Overview Card */}
+      <div className="dossier-card" style={{ borderTopColor: "#71717a", gap: "0.75rem" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.75rem" }}>
+          <div>
+            <span className="mono" style={{ fontSize: "0.75rem", color: "#facc15", letterSpacing: "0.14em" }}>
+              INTERVIEW FLOW GUIDE &amp; LIVE SUMMARY
+            </span>
+            <h3 style={{ fontStyle: "normal", fontSize: "1.15rem", marginTop: "0.15rem" }}>
+              How Questions Are Selected Automatically
+            </h3>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
+            <span className="meta-tag">{stats.categoriesCount} Categories</span>
+            <span className="meta-tag">{stats.activeQuestions} / {stats.totalQuestions} Active Questions</span>
+            <span className="meta-tag meta-tag--gold">~{stats.estMinutes} min Max Interview</span>
+          </div>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "0.65rem" }}>
+          <div className="dossier-meta-box">
+            <span className="mono" style={{ fontSize: "0.72rem", color: "#7dd3fc" }}>1. CATEGORY FLOW ORDER</span>
+            <p style={{ fontSize: "0.86rem", color: "#d4d4d8" }}>
+              Students progress from Order #1 → #2 → #3. Use Max Qs to cap how many questions are pulled per category.
+            </p>
+          </div>
+          <div className="dossier-meta-box">
+            <span className="mono" style={{ fontSize: "0.72rem", color: "#ff476a" }}>2. PRIORITY RANKING (P1 → P4)</span>
+            <p style={{ fontSize: "0.86rem", color: "#d4d4d8" }}>
+              <strong>P1 Critical</strong> questions are always asked first, followed by P2 High, P3 Medium, and P4 Low.
+            </p>
+          </div>
+          <div className="dossier-meta-box">
+            <span className="mono" style={{ fontSize: "0.72rem", color: "#facc15" }}>3. PREP &amp; ANSWER TIMERS</span>
+            <p style={{ fontSize: "0.86rem", color: "#d4d4d8" }}>
+              <strong>Prep (sec)</strong> gives reading time before speaking; <strong>Answer (sec)</strong> auto-advances when time ends.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {error && <p style={{ color: "#fca5a5", fontWeight: 700 }}>{error}</p>}
 
       {/* Add Category & Add Question Forms */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "1rem" }}>
-        <form onSubmit={handleAddCategory} className="dossier-card" style={{ "--st-color": "#ffd24a" }}>
-          <h3 style={{ fontStyle: "normal", color: "#ffd24a" }}>+ Add Question Category</h3>
-          <input
-            type="text"
-            placeholder="Category name (e.g. Technical Skills)"
-            value={catName}
-            onChange={(e) => setCatName(e.target.value)}
-            style={inputStyle}
-          />
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: "1rem" }}>
+        <form onSubmit={handleAddCategory} className="dossier-card" style={{ borderTopColor: "#eab308" }}>
+          <h3 style={{ fontStyle: "normal", color: "#facc15" }}>+ Add Question Category</h3>
+
+          <div>
+            <label style={labelStyle}>Category Name</label>
             <input
-              type="number"
-              min={1}
-              placeholder="Flow order"
-              value={catOrder}
-              onChange={(e) => setCatOrder(e.target.value)}
-              title="Category display order"
-              style={inputStyle}
-            />
-            <input
-              type="number"
-              min={1}
-              placeholder="Max Qs / interview (optional)"
-              value={catMax}
-              onChange={(e) => setCatMax(e.target.value)}
-              title="Max questions per interview"
+              type="text"
+              placeholder="e.g. Technical Skills, Motivation"
+              value={catName}
+              onChange={(e) => setCatName(e.target.value)}
               style={inputStyle}
             />
           </div>
+
+          <div>
+            <label style={labelStyle}>Description (Optional)</label>
+            <input
+              type="text"
+              placeholder="Short note for reviewers about this section"
+              value={catDesc}
+              onChange={(e) => setCatDesc(e.target.value)}
+              style={inputStyle}
+            />
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.6rem" }}>
+            <div>
+              <label style={labelStyle}>Flow Order (1 = First)</label>
+              <input
+                type="number"
+                min={1}
+                value={catOrder}
+                onChange={(e) => setCatOrder(e.target.value)}
+                style={inputStyle}
+              />
+            </div>
+            <div>
+              <label style={labelStyle}>Max Questions / Interview</label>
+              <input
+                type="number"
+                min={1}
+                placeholder="Blank = All active"
+                value={catMax}
+                onChange={(e) => setCatMax(e.target.value)}
+                style={inputStyle}
+              />
+            </div>
+          </div>
+
           <button type="submit" disabled={saving} className="admin-tab is-active">
             Create Category
           </button>
         </form>
 
-        <form onSubmit={handleAddQuestion} className="dossier-card" style={{ "--st-color": "#ff476a" }}>
+        <form onSubmit={handleAddQuestion} className="dossier-card">
           <h3 style={{ fontStyle: "normal", color: "#ff476a" }}>+ Add Interview Question</h3>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
-            <select
-              value={qForm.category_id || categories[0]?.id || ""}
-              onChange={(e) => setQForm((f) => ({ ...f, category_id: e.target.value }))}
-              style={inputStyle}
-            >
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-            <select
-              value={qForm.program}
-              onChange={(e) => setQForm((f) => ({ ...f, program: e.target.value }))}
-              style={inputStyle}
-            >
-              <option value="">All Programs</option>
-              <option value="mainstream">Mainstream</option>
-              <option value="credit">Credit</option>
-              <option value="ahlia">Ahlia</option>
-            </select>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.6rem" }}>
+            <div>
+              <label style={labelStyle}>Category</label>
+              <select
+                value={qForm.category_id || categories[0]?.id || ""}
+                onChange={(e) => setQForm((f) => ({ ...f, category_id: e.target.value }))}
+                style={inputStyle}
+              >
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label style={labelStyle}>Target Program</label>
+              <select
+                value={qForm.program}
+                onChange={(e) => setQForm((f) => ({ ...f, program: e.target.value }))}
+                style={inputStyle}
+              >
+                <option value="">All Programs</option>
+                <option value="mainstream">Mainstream</option>
+                <option value="credit">Credit</option>
+                <option value="ahlia">Ahlia</option>
+              </select>
+            </div>
           </div>
-          <textarea
-            rows={2}
-            placeholder="Question text (English or العربية)..."
-            value={qForm.question_text}
-            onChange={(e) => setQForm((f) => ({ ...f, question_text: e.target.value }))}
-            style={{ padding: "0.5rem 0.75rem", background: "#0a070c", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", borderRadius: "4px" }}
-          />
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.5rem" }}>
-            <select
-              value={qForm.priority}
-              onChange={(e) => setQForm((f) => ({ ...f, priority: Number(e.target.value) }))}
-              style={inputStyle}
-            >
-              <option value={1}>P1 Critical</option>
-              <option value={2}>P2 High</option>
-              <option value={3}>P3 Medium</option>
-              <option value={4}>P4 Low</option>
-            </select>
-            <input
-              type="number"
-              min={0}
-              value={qForm.prep_time_seconds}
-              onChange={(e) => setQForm((f) => ({ ...f, prep_time_seconds: Number(e.target.value) }))}
-              title="Prep seconds"
-              placeholder="Prep (s)"
-              style={inputStyle}
-            />
-            <input
-              type="number"
-              min={15}
-              value={qForm.answer_time_seconds}
-              onChange={(e) => setQForm((f) => ({ ...f, answer_time_seconds: Number(e.target.value) }))}
-              title="Answer seconds"
-              placeholder="Answer (s)"
-              style={inputStyle}
+
+          <div>
+            <label style={labelStyle}>Question Text</label>
+            <textarea
+              rows={2}
+              dir="auto"
+              placeholder="Write the exact question shown to the student on screen & burned on video..."
+              value={qForm.question_text}
+              onChange={(e) => setQForm((f) => ({ ...f, question_text: e.target.value }))}
+              style={{
+                width: "100%",
+                padding: "0.5rem 0.75rem",
+                background: "#0a070c",
+                color: "#fff",
+                border: "1px solid #2b2633",
+                borderRadius: "4px",
+                unicodeBidi: "plaintext",
+                textAlign: isArabicText(qForm.question_text) ? "right" : "left",
+                fontFamily: isArabicText(qForm.question_text) ? '"Cairo", system-ui, sans-serif' : undefined,
+              }}
             />
           </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1.2fr 0.9fr 0.9fr", gap: "0.6rem" }}>
+            <div>
+              <label style={labelStyle}>Priority</label>
+              <select
+                value={qForm.priority}
+                onChange={(e) => setQForm((f) => ({ ...f, priority: Number(e.target.value) }))}
+                style={inputStyle}
+              >
+                <option value={1}>P1 Critical</option>
+                <option value={2}>P2 High</option>
+                <option value={3}>P3 Medium</option>
+                <option value={4}>P4 Low</option>
+              </select>
+            </div>
+            <div>
+              <label style={labelStyle}>Prep Time (sec)</label>
+              <input
+                type="number"
+                min={0}
+                value={qForm.prep_time_seconds}
+                onChange={(e) => setQForm((f) => ({ ...f, prep_time_seconds: Number(e.target.value) }))}
+                style={inputStyle}
+              />
+            </div>
+            <div>
+              <label style={labelStyle}>Answer Time (sec)</label>
+              <input
+                type="number"
+                min={15}
+                value={qForm.answer_time_seconds}
+                onChange={(e) => setQForm((f) => ({ ...f, answer_time_seconds: Number(e.target.value) }))}
+                style={inputStyle}
+              />
+            </div>
+          </div>
+
           <button type="submit" disabled={saving} className="admin-tab is-active">
             Add Question
           </button>
@@ -301,202 +430,276 @@ export default function QuestionBankManager({ categories, onRefresh }) {
       </div>
 
       {/* Category & Prioritized Question Cards */}
-      {categories.map((cat) => (
-        <div key={cat.id} className="dossier-card" style={{ "--st-color": "#38bdf8" }}>
-          {editingCatId === cat.id ? (
-            <form onSubmit={(e) => handleSaveCategory(e, cat.id)} style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
-              <input
-                type="text"
-                value={catEditForm.name}
-                onChange={(e) => setCatEditForm((f) => ({ ...f, name: e.target.value }))}
-                style={{ ...inputStyle, flex: "1 1 220px" }}
-              />
-              <input
-                type="number"
-                min={1}
-                value={catEditForm.display_order}
-                onChange={(e) => setCatEditForm((f) => ({ ...f, display_order: e.target.value }))}
-                style={{ ...inputStyle, width: "90px" }}
-                title="Order"
-              />
-              <input
-                type="number"
-                min={1}
-                placeholder="Max Qs"
-                value={catEditForm.max_questions_per_interview}
-                onChange={(e) => setCatEditForm((f) => ({ ...f, max_questions_per_interview: e.target.value }))}
-                style={{ ...inputStyle, width: "110px" }}
-                title="Max Qs per interview"
-              />
-              <button type="submit" disabled={saving} className="admin-tab is-active">Save</button>
-              <button type="button" onClick={() => setEditingCatId(null)} className="admin-tab">Cancel</button>
-            </form>
-          ) : (
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
-              <div>
-                <span className="mono" style={{ fontSize: "0.78rem", color: "#38bdf8" }}>
-                  ORDER #{cat.display_order}
-                  {cat.max_questions_per_interview ? ` • MAX ${cat.max_questions_per_interview} Qs` : ""}
-                </span>
-                <h3 style={{ fontStyle: "normal", fontSize: "1.25rem" }}>{cat.name}</h3>
-              </div>
-              <div style={{ display: "flex", gap: "0.45rem" }}>
-                <button type="button" onClick={() => startEditCategory(cat)} className="admin-tab" style={{ padding: "0.35rem 0.7rem", fontSize: "0.8rem" }}>
-                  Edit Category
-                </button>
-                <button type="button" onClick={() => handleDeleteCategory(cat.id)} className="admin-tab" style={{ padding: "0.35rem 0.7rem", fontSize: "0.8rem" }}>
-                  Delete
-                </button>
-              </div>
-            </div>
-          )}
+      {categories.map((cat) => {
+        const catQuestions = cat.questions || [];
+        const activeCount = catQuestions.filter((q) => q.is_active !== false).length;
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
-            {(cat.questions || []).map((q) => {
-              const badge = PRIORITY_BADGES[q.priority] || PRIORITY_BADGES[3];
+        return (
+          <div key={cat.id} className="dossier-card" style={{ borderTopColor: "#3f3847" }}>
+            {editingCatId === cat.id ? (
+              <form onSubmit={(e) => handleSaveCategory(e, cat.id)} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "0.6rem", alignItems: "end" }}>
+                <div>
+                  <label style={labelStyle}>Category Name</label>
+                  <input
+                    type="text"
+                    value={catEditForm.name}
+                    onChange={(e) => setCatEditForm((f) => ({ ...f, name: e.target.value }))}
+                    style={inputStyle}
+                  />
+                </div>
+                <div>
+                  <label style={labelStyle}>Description</label>
+                  <input
+                    type="text"
+                    value={catEditForm.description}
+                    onChange={(e) => setCatEditForm((f) => ({ ...f, description: e.target.value }))}
+                    style={inputStyle}
+                  />
+                </div>
+                <div>
+                  <label style={labelStyle}>Flow Order</label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={catEditForm.display_order}
+                    onChange={(e) => setCatEditForm((f) => ({ ...f, display_order: e.target.value }))}
+                    style={inputStyle}
+                  />
+                </div>
+                <div>
+                  <label style={labelStyle}>Max Qs / Interview</label>
+                  <input
+                    type="number"
+                    min={1}
+                    placeholder="All"
+                    value={catEditForm.max_questions_per_interview}
+                    onChange={(e) => setCatEditForm((f) => ({ ...f, max_questions_per_interview: e.target.value }))}
+                    style={inputStyle}
+                  />
+                </div>
+                <div style={{ display: "flex", gap: "0.4rem" }}>
+                  <button type="submit" disabled={saving} className="admin-tab is-active">Save</button>
+                  <button type="button" onClick={() => setEditingCatId(null)} className="admin-tab">Cancel</button>
+                </div>
+              </form>
+            ) : (
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.5rem" }}>
+                <div>
+                  <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center" }}>
+                    <span className="meta-tag" style={{ color: "#7dd3fc" }}>ORDER #{cat.display_order}</span>
+                    <span className="meta-tag">{activeCount} Active / {catQuestions.length} Total</span>
+                    {cat.max_questions_per_interview && (
+                      <span className="meta-tag meta-tag--gold">CAP: MAX {cat.max_questions_per_interview} Qs</span>
+                    )}
+                  </div>
+                  <h3 style={{ fontStyle: "normal", fontSize: "1.2rem", marginTop: "0.35rem" }}>{cat.name}</h3>
+                  {cat.description && (
+                    <p style={{ color: "#a1a1aa", fontSize: "0.88rem", marginTop: "0.15rem" }}>{cat.description}</p>
+                  )}
+                </div>
+                <div style={{ display: "flex", gap: "0.45rem" }}>
+                  <button type="button" onClick={() => startEditCategory(cat)} className="admin-tab" style={{ padding: "0.35rem 0.7rem", fontSize: "0.8rem" }}>
+                    Edit Category
+                  </button>
+                  <button type="button" onClick={() => handleDeleteCategory(cat.id)} className="admin-tab" style={{ padding: "0.35rem 0.7rem", fontSize: "0.8rem" }}>
+                    Delete
+                  </button>
+                </div>
+              </div>
+            )}
 
-              if (editingQId === q.id) {
-                return (
-                  <form
-                    key={q.id}
-                    onSubmit={(e) => handleSaveQuestion(e, q.id)}
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "0.6rem",
-                      padding: "0.85rem",
-                      borderRadius: "4px",
-                      border: "1px solid #ffd24a",
-                      background: "rgba(255,210,74,0.06)",
-                    }}
-                  >
-                    <textarea
-                      rows={2}
-                      value={qEditForm.question_text}
-                      onChange={(e) => setQEditForm((f) => ({ ...f, question_text: e.target.value }))}
-                      style={{ width: "100%", padding: "0.5rem 0.75rem", background: "#0a070c", color: "#fff", border: "1px solid rgba(255,255,255,0.25)", borderRadius: "4px" }}
-                    />
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: "0.5rem" }}>
-                      <select
-                        value={qEditForm.category_id}
-                        onChange={(e) => setQEditForm((f) => ({ ...f, category_id: Number(e.target.value) }))}
-                        style={inputStyle}
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
+              {catQuestions.length === 0 ? (
+                <p className="mono" style={{ fontSize: "0.8rem", color: "#71717a" }}>
+                  No questions in this category yet.
+                </p>
+              ) : (
+                catQuestions.map((q) => {
+                  const badge = PRIORITY_BADGES[q.priority] || PRIORITY_BADGES[3];
+
+                  if (editingQId === q.id) {
+                    return (
+                      <form
+                        key={q.id}
+                        onSubmit={(e) => handleSaveQuestion(e, q.id)}
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "0.65rem",
+                          padding: "0.9rem",
+                          borderRadius: "4px",
+                          border: "1px solid #eab308",
+                          background: "#14110b",
+                        }}
                       >
-                        {categories.map((c) => (
-                          <option key={c.id} value={c.id}>{c.name}</option>
-                        ))}
-                      </select>
-                      <select
-                        value={qEditForm.priority}
-                        onChange={(e) => setQEditForm((f) => ({ ...f, priority: Number(e.target.value) }))}
-                        style={inputStyle}
-                      >
-                        <option value={1}>P1 Critical</option>
-                        <option value={2}>P2 High</option>
-                        <option value={3}>P3 Medium</option>
-                        <option value={4}>P4 Low</option>
-                      </select>
-                      <select
-                        value={qEditForm.program}
-                        onChange={(e) => setQEditForm((f) => ({ ...f, program: e.target.value }))}
-                        style={inputStyle}
-                      >
-                        <option value="">All Programs</option>
-                        <option value="mainstream">Mainstream</option>
-                        <option value="credit">Credit</option>
-                        <option value="ahlia">Ahlia</option>
-                      </select>
-                      <input
-                        type="number"
-                        min={0}
-                        value={qEditForm.prep_time_seconds}
-                        onChange={(e) => setQEditForm((f) => ({ ...f, prep_time_seconds: Number(e.target.value) }))}
-                        title="Prep seconds"
-                        style={inputStyle}
-                      />
-                      <input
-                        type="number"
-                        min={15}
-                        value={qEditForm.answer_time_seconds}
-                        onChange={(e) => setQEditForm((f) => ({ ...f, answer_time_seconds: Number(e.target.value) }))}
-                        title="Answer seconds"
-                        style={inputStyle}
-                      />
-                    </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
-                      <label style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", cursor: "pointer" }}>
-                        <input
-                          type="checkbox"
-                          checked={qEditForm.is_active}
-                          onChange={(e) => setQEditForm((f) => ({ ...f, is_active: e.target.checked }))}
-                        />
-                        <span className="mono" style={{ fontSize: "0.8rem" }}>Active in Interviews</span>
-                      </label>
-                      <div style={{ display: "flex", gap: "0.5rem" }}>
-                        <button type="submit" disabled={saving} className="admin-tab is-active" style={{ padding: "0.35rem 0.85rem", fontSize: "0.8rem" }}>
-                          Save Question
+                        <div>
+                          <label style={labelStyle}>Question Text</label>
+                          <textarea
+                            rows={2}
+                            dir="auto"
+                            value={qEditForm.question_text}
+                            onChange={(e) => setQEditForm((f) => ({ ...f, question_text: e.target.value }))}
+                            style={{
+                              width: "100%",
+                              padding: "0.5rem 0.75rem",
+                              background: "#0a070c",
+                              color: "#fff",
+                              border: "1px solid #2b2633",
+                              borderRadius: "4px",
+                              unicodeBidi: "plaintext",
+                              textAlign: isArabicText(qEditForm.question_text) ? "right" : "left",
+                              fontFamily: isArabicText(qEditForm.question_text) ? '"Cairo", system-ui, sans-serif' : undefined,
+                            }}
+                          />
+                        </div>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "0.5rem" }}>
+                          <div>
+                            <label style={labelStyle}>Category</label>
+                            <select
+                              value={qEditForm.category_id}
+                              onChange={(e) => setQEditForm((f) => ({ ...f, category_id: Number(e.target.value) }))}
+                              style={inputStyle}
+                            >
+                              {categories.map((c) => (
+                                <option key={c.id} value={c.id}>{c.name}</option>
+                              ))}
+                            </select>
+                          </div>
+                          <div>
+                            <label style={labelStyle}>Priority</label>
+                            <select
+                              value={qEditForm.priority}
+                              onChange={(e) => setQEditForm((f) => ({ ...f, priority: Number(e.target.value) }))}
+                              style={inputStyle}
+                            >
+                              <option value={1}>P1 Critical</option>
+                              <option value={2}>P2 High</option>
+                              <option value={3}>P3 Medium</option>
+                              <option value={4}>P4 Low</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label style={labelStyle}>Target Program</label>
+                            <select
+                              value={qEditForm.program}
+                              onChange={(e) => setQEditForm((f) => ({ ...f, program: e.target.value }))}
+                              style={inputStyle}
+                            >
+                              <option value="">All Programs</option>
+                              <option value="mainstream">Mainstream</option>
+                              <option value="credit">Credit</option>
+                              <option value="ahlia">Ahlia</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label style={labelStyle}>Prep Time (sec)</label>
+                            <input
+                              type="number"
+                              min={0}
+                              value={qEditForm.prep_time_seconds}
+                              onChange={(e) => setQEditForm((f) => ({ ...f, prep_time_seconds: Number(e.target.value) }))}
+                              style={inputStyle}
+                            />
+                          </div>
+                          <div>
+                            <label style={labelStyle}>Answer Time (sec)</label>
+                            <input
+                              type="number"
+                              min={15}
+                              value={qEditForm.answer_time_seconds}
+                              onChange={(e) => setQEditForm((f) => ({ ...f, answer_time_seconds: Number(e.target.value) }))}
+                              style={inputStyle}
+                            />
+                          </div>
+                        </div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+                          <label style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", cursor: "pointer" }}>
+                            <input
+                              type="checkbox"
+                              checked={qEditForm.is_active}
+                              onChange={(e) => setQEditForm((f) => ({ ...f, is_active: e.target.checked }))}
+                            />
+                            <span className="mono" style={{ fontSize: "0.8rem" }}>Active in Interviews</span>
+                          </label>
+                          <div style={{ display: "flex", gap: "0.5rem" }}>
+                            <button type="submit" disabled={saving} className="admin-tab is-active" style={{ padding: "0.35rem 0.85rem", fontSize: "0.8rem" }}>
+                              Save Question
+                            </button>
+                            <button type="button" onClick={() => setEditingQId(null)} className="admin-tab" style={{ padding: "0.35rem 0.85rem", fontSize: "0.8rem" }}>
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      </form>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={q.id}
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: "0.65rem",
+                        padding: "0.75rem 0.9rem",
+                        borderRadius: "4px",
+                        border: "1px solid #1f1b24",
+                        background: "#0a090d",
+                        opacity: q.is_active === false ? 0.55 : 1,
+                      }}
+                    >
+                      <div style={{ flex: "1 1 340px" }}>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", alignItems: "center" }}>
+                          <span className="meta-tag" style={{ color: badge.color }}>{badge.short}</span>
+                          <span className="meta-tag">Prep: {q.prep_time_seconds}s</span>
+                          <span className="meta-tag">Answer: {q.answer_time_seconds}s</span>
+                          <span className="meta-tag">{q.program ? q.program.toUpperCase() : "ALL PROGRAMS"}</span>
+                          {q.is_active === false && <span className="meta-tag meta-tag--warn">INACTIVE</span>}
+                        </div>
+                        <div
+                          dir={isArabicText(q.question_text) ? "rtl" : "ltr"}
+                          style={{
+                            marginTop: "0.4rem",
+                            fontSize: "1rem",
+                            color: "#f4f4f5",
+                            textAlign: isArabicText(q.question_text) ? "right" : "left",
+                            fontFamily: isArabicText(q.question_text) ? '"Cairo", system-ui, sans-serif' : undefined,
+                            lineHeight: isArabicText(q.question_text) ? 1.65 : undefined,
+                            unicodeBidi: "plaintext",
+                          }}
+                        >
+                          {q.question_text}
+                        </div>
+                      </div>
+
+                      <div style={{ display: "flex", gap: "0.45rem", alignItems: "center", flexWrap: "wrap" }}>
+                        <select
+                          value={q.priority}
+                          onChange={(e) => handleChangePriority(q.id, e.target.value)}
+                          style={{ height: "32px", background: "#141018", color: "#fff", border: "1px solid #2b2633", borderRadius: "4px", fontSize: "0.8rem" }}
+                        >
+                          <option value={1}>P1 Critical</option>
+                          <option value={2}>P2 High</option>
+                          <option value={3}>P3 Medium</option>
+                          <option value={4}>P4 Low</option>
+                        </select>
+                        <button type="button" onClick={() => startEditQuestion(q)} className="admin-tab" style={{ padding: "0.3rem 0.65rem", fontSize: "0.78rem" }}>
+                          Edit
                         </button>
-                        <button type="button" onClick={() => setEditingQId(null)} className="admin-tab" style={{ padding: "0.35rem 0.85rem", fontSize: "0.8rem" }}>
-                          Cancel
+                        <button type="button" onClick={() => handleDeleteQuestion(q.id)} className="admin-tab" style={{ padding: "0.3rem 0.65rem", fontSize: "0.78rem" }}>
+                          Delete
                         </button>
                       </div>
                     </div>
-                  </form>
-                );
-              }
-
-              return (
-                <div
-                  key={q.id}
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: "0.65rem",
-                    padding: "0.7rem 0.85rem",
-                    borderRadius: "4px",
-                    border: "1px solid rgba(255,255,255,0.1)",
-                    background: "rgba(4,3,10,0.65)",
-                    opacity: q.is_active === false ? 0.55 : 1,
-                  }}
-                >
-                  <div style={{ flex: "1 1 320px" }}>
-                    <span className="mono" style={{ fontSize: "0.75rem", color: badge.color, marginRight: "0.6rem" }}>
-                      [{badge.label}]
-                    </span>
-                    <span className="mono" style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.55)" }}>
-                      Prep {q.prep_time_seconds}s · Ans {q.answer_time_seconds}s
-                      {q.program ? ` · ${q.program.toUpperCase()}` : ""}
-                      {q.is_active === false ? " · INACTIVE" : ""}
-                    </span>
-                    <div style={{ marginTop: "0.25rem" }}>{q.question_text}</div>
-                  </div>
-
-                  <div style={{ display: "flex", gap: "0.45rem", alignItems: "center", flexWrap: "wrap" }}>
-                    <select
-                      value={q.priority}
-                      onChange={(e) => handleChangePriority(q.id, e.target.value)}
-                      style={{ height: "32px", background: "#140a10", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", borderRadius: "4px", fontSize: "0.8rem" }}
-                    >
-                      <option value={1}>P1 Critical</option>
-                      <option value={2}>P2 High</option>
-                      <option value={3}>P3 Medium</option>
-                      <option value={4}>P4 Low</option>
-                    </select>
-                    <button type="button" onClick={() => startEditQuestion(q)} className="admin-tab" style={{ padding: "0.3rem 0.65rem", fontSize: "0.78rem" }}>
-                      Edit
-                    </button>
-                    <button type="button" onClick={() => handleDeleteQuestion(q.id)} className="admin-tab" style={{ padding: "0.3rem 0.65rem", fontSize: "0.78rem" }}>
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
+                  );
+                })
+              )}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

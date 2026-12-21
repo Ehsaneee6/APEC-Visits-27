@@ -137,7 +137,7 @@ export function useCanvasQuestionCompositor({
         ctx.fillStyle = "#ffd24a";
         ctx.textAlign = isAr ? "right" : "left";
         ctx.direction = "ltr";
-        const catLine = `${(st.question.category || "INTERVIEW").toUpperCase()}  •  P${st.question.priority || 1}`;
+        const catLine = `QUESTION ${st.questionNumber || 1} OF ${st.totalQuestions || 1}`;
         ctx.fillText(catLine, isAr ? w - 48 : 48, h - 126);
 
         // Question text (EN or AR)
