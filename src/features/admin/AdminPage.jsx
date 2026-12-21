@@ -24,8 +24,16 @@ function buildLookup(arr) {
   return map;
 }
 
-const ADMIN_PASSCODE = "220703";
+const ADMIN_PASSCODE_SHA256 = "0a95ecdeb00f1839f3de77a9a7595c4fcb2e68bc8844466ce945679b0360ef31";
 const ADMIN_AUTH_KEY = "apec27_admin_unlocked_v1";
+
+async function sha256Hex(value) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
 
 export default function AdminPage({ initialTab = "applicants" }) {
   const testMode = isTestModeEnabled();
@@ -332,19 +340,24 @@ export default function AdminPage({ initialTab = "applicants" }) {
     }
   };
 
-  const handleUnlock = (e) => {
+  const handleUnlock = async (e) => {
     e.preventDefault();
-    if (passInput.trim() === ADMIN_PASSCODE) {
-      setPassError("");
-      setPassInput("");
-      try {
-        sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
-      } catch {
-        // ignore storage errors
+    try {
+      const hashed = await sha256Hex(passInput.trim());
+      if (hashed === ADMIN_PASSCODE_SHA256) {
+        setPassError("");
+        setPassInput("");
+        try {
+          sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
+        } catch {
+          // ignore storage errors
+        }
+        setUnlocked(true);
+      } else {
+        setPassError("Incorrect passcode. Please try again.");
       }
-      setUnlocked(true);
-    } else {
-      setPassError("Incorrect passcode. Please try again.");
+    } catch {
+      setPassError("Could not verify passcode in this browser.");
     }
   };
 
