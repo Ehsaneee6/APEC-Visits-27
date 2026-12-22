@@ -20,10 +20,16 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:800
 const ONE_TO_GO_SOUND = `${import.meta.env.BASE_URL}sounds/one-to-go.mp3`;
 const PREFERENCE_RATIOS = ["100:0:0", "80:20:0", "60:40:0", "60:20:20", "40:40:20"];
 
+// Laravel's "unique" rule reports each duplicate as "The <field> has already been taken."
+const DUPLICATE_FIELDS = ["email", "phone", "national_id"];
+const isTakenMessage = (message) => /already been taken/i.test(String(message));
+
 export default function ChoosePage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const cachedApply = readCache(APPLY_CACHE_KEY);
+  // Read once: a successful submit clears this cache, and re-reading it on the next render
+  // would send the applicant to a blank form instead of the confirmation page.
+  const [cachedApply] = useState(() => readCache(APPLY_CACHE_KEY));
   const formData = location.state?.formData || cachedApply?.formData;
   const availableCompanies = location.state?.availableCompanies || cachedApply?.availableCompanies;
   const [preferences, setPreferences] = useState(() => ({
@@ -35,6 +41,7 @@ export default function ChoosePage() {
   }));
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
+  const [alreadyRegistered, setAlreadyRegistered] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -95,6 +102,7 @@ export default function ChoosePage() {
     if (Object.keys(nextErrors).length > 0) return;
 
     setSubmitError("");
+    setAlreadyRegistered(false);
     setIsSubmitting(true);
 
     const payload = {
@@ -123,9 +131,18 @@ export default function ChoosePage() {
       const result = await response.json().catch(() => null);
 
       if (!response.ok) {
-        const validationMessages = result?.errors
-          ? Object.values(result.errors).flat().join(" ")
-          : "";
+        const fieldErrors = result?.errors || {};
+        const duplicate = DUPLICATE_FIELDS.some((field) => [fieldErrors[field]].flat().some(isTakenMessage));
+        // Other problems (an invalid field, say) are still shown so they can be fixed.
+        const validationMessages = Object.values(fieldErrors)
+          .flat()
+          .filter((message) => !isTakenMessage(message))
+          .join(" ");
+        if (duplicate) {
+          setAlreadyRegistered(true);
+          setSubmitError(validationMessages);
+          return;
+        }
         throw new Error(validationMessages || result?.message || `Registration failed (${response.status}).`);
       }
 
@@ -133,10 +150,15 @@ export default function ChoosePage() {
       audio.play().catch(() => {});
       clearCache(APPLY_CACHE_KEY);
       clearCache(CHOOSE_CACHE_KEY);
-      navigate("/interview", {
+      // replace: Back must not reopen the form that was just submitted.
+      navigate("/apply", {
         replace: true,
         state: {
-          fromRegistration: true,
+          submitted: true,
+          formData,
+          preferences,
+          applicantId: result?.id,
+          // Passed on by the Stay Tuned page's interview button, so the applicant skips the lookup.
           student: {
             applicant_id: result?.id,
             name: payload.name,
@@ -229,10 +251,22 @@ export default function ChoosePage() {
               </div>
             </div>
 
+            {alreadyRegistered && (
+              <div className="registered-notice" role="alert">
+                <h2>You&apos;re already registered</h2>
+                <p>
+                  Your email, phone or ID is already registered, so you don&apos;t need to register again.
+                  If you never registered, go back to your application and check for a typing mistake.
+                </p>
+              </div>
+            )}
             {submitError && <p className="catalog-error" role="alert">{submitError}</p>}
-            <button type="submit" className="submit-btn" disabled={availableCompanies.length === 0 || isSubmitting}>
-              {isSubmitting ? "Submitting application…" : availableCompanies.length === 0 ? 'No companies to book' : 'Send application'}
-            </button>
+            {/* Hidden once the applicant is known to be registered: sending again would fail the same way. */}
+            {!alreadyRegistered && (
+              <button type="submit" className="submit-btn" disabled={availableCompanies.length === 0 || isSubmitting}>
+                {isSubmitting ? "Submitting application…" : availableCompanies.length === 0 ? 'No companies to book' : 'Send application'}
+              </button>
+            )}
             <div className="stay-tuned-actions">
               <Link
                 to="/apply"

@@ -32,8 +32,27 @@ export function isValidPhone(value) {
   return PHONE_PATTERN.test(value.trim());
 }
 
+// Applicants must be at least 16 years old on this date (YYYY, month index, day).
+export const AGE_CUTOFF_LABEL = '30 December 2026';
+const LATEST_BIRTH_DATE = new Date(2010, 11, 30);
+
+// Birth date encoded in an Egyptian national ID (C YYMMDD ...), or null for passports.
+export function birthDateFromNationalId(value) {
+  const id = String(value || '').trim();
+  if (!/^[23]\d{13}$/.test(id)) return null;
+  const year = (id[0] === '2' ? 1900 : 2000) + Number(id.slice(1, 3));
+  return new Date(year, Number(id.slice(3, 5)) - 1, Number(id.slice(5, 7)));
+}
+
+// Only national IDs can be checked: passport numbers carry no birth date.
+export function meetsMinimumAge(value) {
+  const birth = birthDateFromNationalId(value);
+  return !birth || birth <= LATEST_BIRTH_DATE;
+}
+
 // Accepts either a valid 14-digit Egyptian National ID (C YYMMDD GG SSSS X)
-// or an alphanumeric Passport Number (6-20 chars, excluding invalid 14-digit numeric IDs).
+// or an alphanumeric Passport Number (6-20 chars). All-digit values of 13-15 characters are
+// refused as passports because they are almost always a mistyped national ID.
 export function isValidNationalId(value) {
   const id = String(value || '').trim().toUpperCase();
 
@@ -49,5 +68,5 @@ export function isValidNationalId(value) {
     return GOVERNORATE_CODES.has(id.slice(7, 9));
   }
 
-  return /^[A-Z0-9]{6,20}$/.test(id) && !/^\d{14}$/.test(id);
+  return /^[A-Z0-9]{6,20}$/.test(id) && !/^\d{13,15}$/.test(id);
 }

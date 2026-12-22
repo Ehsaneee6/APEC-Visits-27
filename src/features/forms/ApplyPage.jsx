@@ -14,6 +14,8 @@ import {
   isValidEmail,
   isValidName,
   isValidNationalId,
+  meetsMinimumAge,
+  AGE_CUTOFF_LABEL,
   sanitizeIdOrPassport,
   isValidPhone,
   sanitizeDigits,
@@ -68,7 +70,8 @@ async function fetchCatalog(path, signal) {
   return normalizeOptions(records);
 }
 
-async function fetchVisits({ facultyId, yearId, majorId }) {
+// Also used by the Edit submission page to list the companies an applicant may choose.
+export async function fetchVisits({ facultyId, yearId, majorId }) {
   const query = new URLSearchParams({ faculty_id: facultyId, year_id: yearId });
   if (yearId !== '1' && majorId) query.set('major_id', majorId);
 
@@ -282,6 +285,8 @@ export default function ApplyPage() {
     }
     if (!isValidNationalId(formData.nationalId)) {
       nextErrors.nationalId = 'Please enter a valid 14-digit National ID or Passport Number';
+    } else if (!meetsMinimumAge(formData.nationalId)) {
+      nextErrors.nationalId = `You must be at least 16 years old on ${AGE_CUTOFF_LABEL} to register`;
     }
     if (!formData.university) nextErrors.university = 'Please select your university';
     if (!formData.faculty) nextErrors.faculty = 'Please select your faculty';
@@ -355,7 +360,11 @@ export default function ApplyPage() {
                 </p>
 
                 <div className="stay-tuned-actions">
-                  <Link to="/interview" className="btn-back-nexus" style={{ borderColor: '#ff476a', background: 'rgba(215, 31, 47, 0.2)' }}>
+                  <Link
+                    to="/interview"
+                    state={location.state?.student ? { fromRegistration: true, student: location.state.student } : undefined}
+                    className="btn-back-nexus"
+                    style={{ borderColor: '#ff476a', background: 'rgba(215, 31, 47, 0.2)' }}>
                     Start Online Interview
                   </Link>
                   <Link to="/" className="btn-back-nexus">

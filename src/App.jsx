@@ -57,6 +57,7 @@ function AppRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/apply" element={<SiteLayout><ApplyPage /></SiteLayout>} />
         <Route path="/choose" element={<SiteLayout><ChoosePage /></SiteLayout>} />
+        {/* <Route path="/edit" element={<SiteLayout><EditSubmissionPage /></SiteLayout>} /> */}
         <Route path="/interview" element={<SiteLayout><InterviewPage /></SiteLayout>} />
         <Route path="/admin" element={<SiteLayout><AdminPage /></SiteLayout>} />
         <Route path="/admin/companies" element={<SiteLayout><AdminPage initialTab="companies" /></SiteLayout>} />

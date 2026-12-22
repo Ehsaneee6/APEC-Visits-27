@@ -547,3 +547,23 @@
     padding: 1.75rem 1.35rem;
   }
 }
+
+/* ---------- Already registered notice ---------- */
+.apply-page .registered-notice {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid #ff476a;
+  background: rgba(215, 31, 47, 0.14);
+  color: #ffffff;
+  text-align: center;
+}
+
+.apply-page .registered-notice h2 {
+  font-size: 1.25rem;
+}
+
+.apply-page .registered-notice p {
+  margin: 0.5rem 0 0;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.5;
+}
