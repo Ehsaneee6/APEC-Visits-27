@@ -24,7 +24,12 @@ function buildLookup(arr) {
   return map;
 }
 
-const ADMIN_PASSCODE_SHA256 = "0a95ecdeb00f1839f3de77a9a7595c4fcb2e68bc8844466ce945679b0360ef31";
+const DEFAULT_ADMIN_PASSCODE_SHA256 = "0a95ecdeb00f1839f3de77a9a7595c4fcb2e68bc8844466ce945679b0360ef31";
+const ADMIN_PASSCODE_SHA256 = (
+  import.meta.env.VITE_ADMIN_PASSCODE_SHA256 || DEFAULT_ADMIN_PASSCODE_SHA256
+)
+  .trim()
+  .toLowerCase();
 const ADMIN_AUTH_KEY = "apec27_admin_unlocked_v1";
 
 async function sha256Hex(value) {
@@ -65,8 +70,12 @@ export default function AdminPage({ initialTab = "applicants" }) {
 
   const [statusFilter, setStatusFilter] = useState("");
   const [programFilter, setProgramFilter] = useState("");
+  const [majorFilter, setMajorFilter] = useState("");
+  const [yearFilter, setYearFilter] = useState("");
   const [memberFilter, setMemberFilter] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [majorsOptions, setMajorsOptions] = useState(() => (Array.isArray(majorsJson) ? majorsJson : []));
+  const [yearsOptions, setYearsOptions] = useState(() => (Array.isArray(yearsJson) ? yearsJson : []));
   const [selectedIds, setSelectedIds] = useState([]);
   const [drawerTarget, setDrawerTarget] = useState(null);
 
@@ -84,13 +93,34 @@ export default function AdminPage({ initialTab = "applicants" }) {
       return {
         universities: buildLookup(universitiesJson),
         faculties: buildLookup(facultiesJson),
-        majors: buildLookup(majorsJson),
-        years: buildLookup(yearsJson),
+        majors: buildLookup(majorsOptions),
+        years: buildLookup(yearsOptions),
         visits: visitsMap,
       };
     },
-    [visitsList, companies],
+    [visitsList, companies, majorsOptions, yearsOptions],
   );
+
+  // Load reference majors & years from API (falling back to bundled JSON)
+  useEffect(() => {
+    if (!unlocked) return;
+    let active = true;
+    Promise.all([
+      apiRequest("/api/majors").catch(() => null),
+      apiRequest("/api/years").catch(() => null),
+    ]).then(([majRes, yrRes]) => {
+      if (!active) return;
+      if (Array.isArray(majRes?.data) && majRes.data.length > 0) {
+        setMajorsOptions(majRes.data);
+      }
+      if (Array.isArray(yrRes?.data) && yrRes.data.length > 0) {
+        setYearsOptions(yrRes.data);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [unlocked]);
 
   const loadVisitsSequentially = useCallback(async (compData) => {
     if (!compData?.length || visitsLoadingRef.current) return;
@@ -128,6 +158,8 @@ export default function AdminPage({ initialTab = "applicants" }) {
         query: {
           status: statusFilter,
           program: programFilter,
+          major_id: majorFilter,
+          year_id: yearFilter,
           referred_by: memberFilter,
           search: searchTerm,
         },
@@ -156,7 +188,7 @@ export default function AdminPage({ initialTab = "applicants" }) {
       loadingRef.current = false;
       setLoading(false);
     }
-  }, [statusFilter, programFilter, memberFilter, searchTerm, loadVisitsSequentially]);
+  }, [statusFilter, programFilter, majorFilter, yearFilter, memberFilter, searchTerm, loadVisitsSequentially]);
 
   useEffect(() => {
     if (!unlocked) return;
@@ -193,6 +225,15 @@ export default function AdminPage({ initialTab = "applicants" }) {
     evaluations.forEach((e) => map.set(Number(e.form_id), e));
     return map;
   }, [evaluations]);
+
+  // Also apply major/year filters client-side in case the backend endpoint ignores them.
+  const filteredApplicants = useMemo(() => {
+    return applicants.filter((a) => {
+      if (majorFilter && String(a.major_id) !== String(majorFilter)) return false;
+      if (yearFilter && String(a.year_id) !== String(yearFilter)) return false;
+      return true;
+    });
+  }, [applicants, majorFilter, yearFilter]);
 
   const handleSingleStatusChange = async (applicantId, newStatus) => {
     await apiRequest(`/api/applicants/${applicantId}/status`, {
@@ -516,7 +557,7 @@ export default function AdminPage({ initialTab = "applicants" }) {
               onSelectStatus={setStatusFilter}
             />
 
-            {/* Search & Program Filter Bar */}
+            {/* Search, Program, Year & Major Filter Bar */}
             <div className="filter-bar">
               <input
                 type="search"
@@ -525,6 +566,32 @@ export default function AdminPage({ initialTab = "applicants" }) {
                 placeholder="Search name, email, phone, National ID, or Passport..."
                 style={{ flex: "1 1 260px", height: "40px", padding: "0 0.85rem", background: "#070306", color: "#fff", border: "1px solid rgba(255,255,255,0.18)", borderRadius: "4px" }}
               />
+              <select
+                className="filter-select"
+                aria-label="Filter by year"
+                value={yearFilter}
+                onChange={(e) => setYearFilter(e.target.value)}
+              >
+                <option value="">All Years</option>
+                {yearsOptions.map((y) => (
+                  <option key={y.id} value={String(y.id)}>
+                    {y.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                className="filter-select"
+                aria-label="Filter by major"
+                value={majorFilter}
+                onChange={(e) => setMajorFilter(e.target.value)}
+              >
+                <option value="">All Majors</option>
+                {majorsOptions.map((m) => (
+                  <option key={m.id} value={String(m.id)}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
               <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
                 {["", "mainstream", "credit", "ahlia"].map((prog) => (
                   <button
@@ -543,11 +610,11 @@ export default function AdminPage({ initialTab = "applicants" }) {
             {/* Student Dossier Cards Grid */}
             {loading ? (
               <p className="mono">Loading student dossiers…</p>
-            ) : applicants.length === 0 ? (
+            ) : filteredApplicants.length === 0 ? (
               <p className="mono" style={{ color: "rgba(255,255,255,0.6)" }}>No applicants match the current filters.</p>
             ) : (
               <div className="dossier-grid">
-                {applicants.map((applicant) => (
+                {filteredApplicants.map((applicant) => (
                   <ApplicantDossierCard
                     key={applicant.id}
                     applicant={applicant}
