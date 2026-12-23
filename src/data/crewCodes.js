@@ -74,6 +74,7 @@ export const CREW_CODE_MAP = {
 };
 
 export const APEC_CREW_CODES = Object.keys(CREW_CODE_MAP);
+export const HR_CREW_CODES = APEC_CREW_CODES.filter((code) => CREW_CODE_MAP[code].team === "HR");
 
 export const CREW_OPTIONS = APEC_CREW_CODES.map((code) => ({
   value: code,

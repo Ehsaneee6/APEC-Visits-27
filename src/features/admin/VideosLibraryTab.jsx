@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiRequest } from "@/lib/apiClient";
 import { isArabicText } from "@/features/interview/interviewI18n";
 import YouTubeStylePlayer from "./YouTubeStylePlayer";
+import InterviewNotesField from "./InterviewNotesField";
+import InterviewerCodeField from "./InterviewerCodeField";
+import { getEvaluationPhotoUrl, saveEvaluation } from "./evaluationApi";
 
 function formatDuration(sec) {
   if (!sec || !Number.isFinite(Number(sec))) return "0:00";
@@ -35,6 +38,7 @@ function buildInitialEvalForm(existingEval, applicantStatus) {
     presentation_rating: existingEval?.presentation_rating ?? 5,
     eager_to_learn_rating: existingEval?.eager_to_learn_rating ?? 5,
     notes_text: existingEval?.notes_text || "",
+    interviewer_code: existingEval?.interviewer_code || "",
     evaluation_status:
       existingEval?.evaluation_status ||
       (["accepted", "waiting1", "waiting2", "rejected"].includes(applicantStatus) ? applicantStatus : "accepted"),
@@ -57,6 +61,7 @@ export default function VideosLibraryTab({ meetings = [], applicants = [], evalu
 
   // Inline evaluation state (rendered directly under the video)
   const [evalForm, setEvalForm] = useState(() => buildInitialEvalForm(null, null));
+  const [notesPhoto, setNotesPhoto] = useState(null);
   const [savingEval, setSavingEval] = useState(false);
   const [evalError, setEvalError] = useState("");
   const [evalSuccess, setEvalSuccess] = useState("");
@@ -200,6 +205,7 @@ export default function VideosLibraryTab({ meetings = [], applicants = [], evalu
   useEffect(() => {
     if (!activeItem) return;
     setEvalForm(buildInitialEvalForm(activeItem.existingEval, activeItem.applicant?.status));
+    setNotesPhoto(null);
     setEvalError("");
     setEvalSuccess("");
   }, [activeItem?.meeting?.uuid, activeItem?.existingEval?.id]);
@@ -252,26 +258,17 @@ export default function VideosLibraryTab({ meetings = [], applicants = [], evalu
 
     setSavingEval(true);
     try {
-      const existing = activeItem.existingEval;
-      if (existing?.id) {
-        await apiRequest(`/api/evaluations/${existing.id}`, {
-          method: "PATCH",
-          body: {
-            ...evalForm,
-            notes_text: evalForm.notes_text.trim(),
-          },
-        });
-      } else {
-        await apiRequest("/api/evaluations", {
-          method: "POST",
-          body: {
-            form_id: Number(activeItem.meeting.applicant_id),
-            ...evalForm,
-            notes_text: evalForm.notes_text.trim(),
-          },
-        });
-      }
+      await saveEvaluation({
+        id: activeItem.existingEval?.id,
+        formId: Number(activeItem.meeting.applicant_id),
+        values: {
+          ...evalForm,
+          notes_text: evalForm.notes_text.trim(),
+        },
+        photo: notesPhoto,
+      });
       setEvalSuccess(`Evaluation saved & status set to "${evalForm.evaluation_status.toUpperCase()}".`);
+      setNotesPhoto(null);
       await onRefresh?.();
     } catch (err) {
       setEvalError(err.message || "Could not save evaluation.");
@@ -479,7 +476,7 @@ export default function VideosLibraryTab({ meetings = [], applicants = [], evalu
               ))}
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "minmax(200px, 260px) 1fr", gap: "0.8rem", alignItems: "start" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "0.8rem", alignItems: "start" }}>
               <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
                 <span className="mono" style={{ fontSize: "0.78rem", color: "#d4d4d8" }}>Final Decision Status</span>
                 <select
@@ -494,16 +491,19 @@ export default function VideosLibraryTab({ meetings = [], applicants = [], evalu
                 </select>
               </label>
 
-              <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-                <span className="mono" style={{ fontSize: "0.78rem", color: "#d4d4d8" }}>Interviewer Notes *</span>
-                <textarea
-                  rows={2}
-                  value={evalForm.notes_text}
-                  onChange={(e) => setEvalForm((f) => ({ ...f, notes_text: e.target.value }))}
-                  placeholder="Write your feedback on the student's answers..."
-                  style={{ width: "100%", padding: "0.6rem 0.7rem", background: "#140a10", color: "#fff", border: "1px solid #2b2633", borderRadius: "4px" }}
-                />
-              </label>
+              <InterviewerCodeField
+                value={evalForm.interviewer_code}
+                onChange={(interviewer_code) => setEvalForm((current) => ({ ...current, interviewer_code }))}
+                disabled={Boolean(activeItem.existingEval?.interviewer_code)}
+              />
+
+              <InterviewNotesField
+                value={evalForm.notes_text}
+                onChange={(notes_text) => setEvalForm((current) => ({ ...current, notes_text }))}
+                photo={notesPhoto}
+                onPhotoChange={setNotesPhoto}
+                existingPhotoUrl={getEvaluationPhotoUrl(activeItem.existingEval)}
+              />
             </div>
 
             {evalError && (

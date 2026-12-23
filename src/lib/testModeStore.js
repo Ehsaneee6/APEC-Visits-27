@@ -23,6 +23,15 @@ function makeUuid() {
   });
 }
 
+function getCairoDate(date = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Cairo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
 function createInitialDb() {
   const now = new Date();
   const todayIso = now.toISOString();
@@ -469,6 +478,7 @@ function createInitialDb() {
       presentation_rating: 5,
       eager_to_learn_rating: 5,
       evaluation_status: "accepted",
+      interviewer_code: "HR 3",
       created_at: todayIso,
       updated_at: todayIso,
     },
@@ -638,6 +648,34 @@ export async function handleTestRequest(method, path, body = null, query = {}) {
   // --- Evaluations ---
   if (m === "GET" && cleanPath === "/evaluations") {
     return { data: { data: db.evaluations } };
+  }
+
+  if (m === "GET" && cleanPath === "/hr/interview-workload") {
+    const todayDate = getCairoDate();
+    const countsForDate = (date) => {
+      const seen = new Set();
+      const counts = {};
+      db.evaluations.forEach((evaluation) => {
+        const code = evaluation.interviewer_code;
+        if (!code) return;
+        const createdDate = getCairoDate(new Date(evaluation.created_at));
+        if (date && createdDate !== date) return;
+        const key = `${code}:${evaluation.form_id}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        counts[code] = (counts[code] || 0) + 1;
+      });
+
+      return counts;
+    };
+
+    return {
+      data: {
+        date: todayDate,
+        today: countsForDate(todayDate),
+        all_time: countsForDate(),
+      },
+    };
   }
 
   if (m === "POST" && cleanPath === "/evaluations") {

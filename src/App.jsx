@@ -11,6 +11,7 @@ import FeedbackPage from "./features/feedback/FeedbackPage.jsx";
 import ApplyPage from "./features/forms/ApplyPage.jsx";
 import ChoosePage from "./features/nexus/ChoosePage.jsx";
 import AdminPage from "./features/admin/AdminPage.jsx";
+import HRWorkloadDashboard from "./features/admin/HRWorkloadDashboard.jsx";
 import InterviewPage from "./features/interview/InterviewPage.jsx";
 import LeaderboardPage from "./features/leaderboard/LeaderboardPage.jsx";
 import NotFound from "./features/NotFound.jsx";
@@ -60,6 +61,7 @@ function AppRoutes() {
         {/* <Route path="/edit" element={<SiteLayout><EditSubmissionPage /></SiteLayout>} /> */}
         <Route path="/interview" element={<SiteLayout><InterviewPage /></SiteLayout>} />
         <Route path="/admin" element={<SiteLayout><AdminPage /></SiteLayout>} />
+        <Route path="/admin/hr" element={<SiteLayout><HRWorkloadDashboard /></SiteLayout>} />
         <Route path="/admin/companies" element={<SiteLayout><AdminPage initialTab="companies" /></SiteLayout>} />
         <Route path="/dashboard" element={<SiteLayout><AdminPage /></SiteLayout>} />
         <Route path="/ranking" element={<SiteLayout><LeaderboardPage /></SiteLayout>} />

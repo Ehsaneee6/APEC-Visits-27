@@ -15,9 +15,34 @@ function shouldUseLiveServerInTestMode(path) {
   );
 }
 
+async function normalizeTestModeBody(method, body) {
+  if (typeof FormData === "undefined" || !(body instanceof FormData)) {
+    return { method, body };
+  }
+
+  const normalizedBody = {};
+  for (const [key, value] of body.entries()) {
+    if (typeof File !== "undefined" && value instanceof File) {
+      normalizedBody[key] = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error || new Error("Could not read the selected image."));
+        reader.readAsDataURL(value);
+      });
+    } else {
+      normalizedBody[key] = value;
+    }
+  }
+
+  const effectiveMethod = String(normalizedBody._method || method).toUpperCase();
+  delete normalizedBody._method;
+  return { method: effectiveMethod, body: normalizedBody };
+}
+
 export async function apiRequest(path, { method = "GET", body, headers = {}, query = {}, interviewToken } = {}) {
   if (isTestModeEnabled() && !shouldUseLiveServerInTestMode(path)) {
-    return handleTestRequest(method, path, body, query);
+    const testRequest = await normalizeTestModeBody(method, body);
+    return handleTestRequest(testRequest.method, path, testRequest.body, query);
   }
 
   const qs = new URLSearchParams();

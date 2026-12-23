@@ -3,6 +3,9 @@ import { createPortal } from "react-dom";
 import { apiRequest } from "@/lib/apiClient";
 import { isArabicText } from "@/features/interview/interviewI18n";
 import YouTubeStylePlayer from "./YouTubeStylePlayer";
+import InterviewNotesField from "./InterviewNotesField";
+import InterviewerCodeField from "./InterviewerCodeField";
+import { getEvaluationPhotoUrl, saveEvaluation } from "./evaluationApi";
 
 export default function VideoEvaluationDrawer({ applicant, meeting, existingEval, onClose, onSaved }) {
   const [isVisible, setIsVisible] = useState(false);
@@ -11,6 +14,7 @@ export default function VideoEvaluationDrawer({ applicant, meeting, existingEval
   const [retrying, setRetrying] = useState(false);
   const [savingEval, setSavingEval] = useState(false);
   const [evalError, setEvalError] = useState("");
+  const [notesPhoto, setNotesPhoto] = useState(null);
   const [seekSec, setSeekSec] = useState(null);
   const [currentPlaySec, setCurrentPlaySec] = useState(0);
 
@@ -22,6 +26,7 @@ export default function VideoEvaluationDrawer({ applicant, meeting, existingEval
     presentation_rating: existingEval?.presentation_rating ?? 5,
     eager_to_learn_rating: existingEval?.eager_to_learn_rating ?? 5,
     notes_text: existingEval?.notes_text || "",
+    interviewer_code: existingEval?.interviewer_code || "",
     evaluation_status: existingEval?.evaluation_status || (["accepted", "waiting1", "waiting2", "rejected"].includes(applicant.status) ? applicant.status : "accepted"),
   });
 
@@ -87,17 +92,12 @@ export default function VideoEvaluationDrawer({ applicant, meeting, existingEval
     }
     setSavingEval(true);
     try {
-      if (existingEval?.id) {
-        await apiRequest(`/api/evaluations/${existingEval.id}`, {
-          method: "PATCH",
-          body: form,
-        });
-      } else {
-        await apiRequest("/api/evaluations", {
-          method: "POST",
-          body: { form_id: applicant.id, ...form },
-        });
-      }
+      await saveEvaluation({
+        id: existingEval?.id,
+        formId: applicant.id,
+        values: form,
+        photo: notesPhoto,
+      });
       onSaved?.();
       handleSmoothClose();
     } catch (err) {
@@ -215,6 +215,12 @@ export default function VideoEvaluationDrawer({ applicant, meeting, existingEval
         <form onSubmit={handleSubmitEval} style={{ display: "flex", flexDirection: "column", gap: "0.85rem", borderTop: "1px solid rgba(255,255,255,0.12)", paddingTop: "1rem" }}>
           <h3 style={{ fontStyle: "normal", fontSize: "1.15rem", color: "#ffd24a" }}>Evaluation &amp; Final Status</h3>
 
+          <InterviewerCodeField
+            value={form.interviewer_code}
+            onChange={(interviewer_code) => setForm((current) => ({ ...current, interviewer_code }))}
+            disabled={Boolean(existingEval?.interviewer_code)}
+          />
+
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "0.65rem" }}>
             {[
               ["ethics_rating", "Ethics", [5, 0]],
@@ -255,16 +261,13 @@ export default function VideoEvaluationDrawer({ applicant, meeting, existingEval
             </select>
           </label>
 
-          <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-            <span className="mono" style={{ fontSize: "0.85rem" }}>Interviewer Notes</span>
-            <textarea
-              rows={3}
-              value={form.notes_text}
-              onChange={(e) => setForm((f) => ({ ...f, notes_text: e.target.value }))}
-              placeholder="Write your feedback on the student's answers..."
-              style={{ width: "100%", padding: "0.65rem", background: "#140a10", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", borderRadius: "4px" }}
-            />
-          </label>
+          <InterviewNotesField
+            value={form.notes_text}
+            onChange={(notes_text) => setForm((current) => ({ ...current, notes_text }))}
+            photo={notesPhoto}
+            onPhotoChange={setNotesPhoto}
+            existingPhotoUrl={getEvaluationPhotoUrl(existingEval)}
+          />
 
           {evalError && <p style={{ color: "#ff7a8a" }}>{evalError}</p>}
 

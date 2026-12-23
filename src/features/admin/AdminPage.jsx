@@ -174,7 +174,8 @@ export default function AdminPage({ initialTab = "applicants" }) {
       setSummary(sumRes);
       setLeaderboard(lbRes);
       setApplicants(appRes?.data?.data || appRes?.data || []);
-      setMeetings(mtRes?.data?.data || []);
+      const meetingRows = Array.isArray(mtRes?.data) ? mtRes.data : mtRes?.data?.data;
+      setMeetings(Array.isArray(meetingRows) ? meetingRows : []);
       setEvaluations(evalRes?.data?.data || []);
       setCategories(catRes?.data || []);
       const compData = compRes?.data || [];
@@ -474,6 +475,9 @@ export default function AdminPage({ initialTab = "applicants" }) {
           <button type="submit" className="admin-tab is-active" style={{ height: "44px", width: "100%", fontSize: "0.9rem" }}>
             Unlock Dashboard →
           </button>
+          <Link to="/admin/hr" className="mono" style={{ color: "#ffd24a", textAlign: "center", fontSize: "0.85rem" }}>
+            HR Workload Dashboard
+          </Link>
         </form>
       </section>
     );
@@ -511,6 +515,9 @@ export default function AdminPage({ initialTab = "applicants" }) {
             </button>
             <Link to="/interview" className="admin-tab is-active">
               🎥 Launch Student Interview
+            </Link>
+            <Link to="/admin/hr" className="admin-tab">
+              HR Workload
             </Link>
             <button type="button" onClick={handleLock} className="admin-tab" title="Lock admin dashboard">
               Lock
